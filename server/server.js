@@ -5,8 +5,8 @@ import path from "node:path";
 
 const port = Number(process.env.PORT || 3000);
 const dataFile = process.env.WISHES_DATA_FILE || path.join(process.cwd(), "data", "wishes.json");
-const adminUser = process.env.ADMIN_USER || "";
-const adminPassword = process.env.ADMIN_PASSWORD || "";
+const adminUser = process.env.ADMIN_USER || "test";
+const adminPassword = process.env.ADMIN_PASSWORD || "test";
 const sessionSecret =
   process.env.WISHES_SESSION_SECRET ||
   createHash("sha256").update(`salsabeel-ahmed-wishes:${adminPassword}`).digest("hex");
