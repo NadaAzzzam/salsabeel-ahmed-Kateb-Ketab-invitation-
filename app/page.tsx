@@ -459,6 +459,28 @@ function PublishedWishes() {
   );
 }
 
+function CoupleArtwork({ alt, priority = false }: { alt: string; priority?: boolean }) {
+  return (
+    <picture className="couple-artwork">
+      <source
+        media="(max-width: 680px) and (orientation: portrait)"
+        srcSet={`${basePath}/couple-mobile.webp`}
+        width={1122}
+        height={1402}
+      />
+      <img
+        src={`${basePath}/couple.jpg`}
+        alt={alt}
+        width={1280}
+        height={853}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : undefined}
+        decoding="async"
+      />
+    </picture>
+  );
+}
+
 export default function Home() {
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -473,22 +495,11 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(invitationJsonLd).replaceAll("<", "\\u003c") }} />
       <noscript>
-        <style>{`.envelope-stage{display:none!important}html{overflow:auto!important}.invitation.is-waiting{max-height:none!important;pointer-events:auto!important;transform:none!important}`}</style>
+        <style>{`.envelope-stage{display:none!important}html{overflow:auto!important}.invitation.is-waiting{max-height:none!important;pointer-events:auto!important}`}</style>
       </noscript>
-      <main className={`invitation ${opening || opened ? "is-visible" : "is-waiting"}`}>
+      <main className={opening || opened ? "invitation" : "invitation is-waiting"}>
         <section className="hero" aria-labelledby="invitation-title">
-          <picture>
-            <source media="(max-width: 820px)" srcSet={`${basePath}/couple.jpg`} />
-            <img
-              className="hero-art"
-              src={`${basePath}/couple.jpg`}
-              alt="سلسبيل وأحمد في دعوة عقد القران"
-              width={935}
-              height={1024}
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
+          <CoupleArtwork alt="سلسبيل وأحمد في دعوة عقد القران" priority />
           <div className="hero-tools"><VocalButton /></div>
           <div className="hero-arch">
             <p className="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
@@ -505,11 +516,11 @@ export default function Home() {
               <p>{INVITATION.day}</p>
             </div>
             <address className="poster-venue"><Icon name="location" /><span>{INVITATION.venue}</span></address>
+            <a className="hero-scroll" href="#details">
+              <span>اكتشفوا تفاصيل يومنا</span>
+              <Icon name="chevron" />
+            </a>
           </div>
-          <a className="hero-scroll" href="#details">
-            <span>اكتشفوا تفاصيل يومنا</span>
-            <Icon name="chevron" />
-          </a>
         </section>
 
         <section className="details-section" id="details" aria-labelledby="details-title">
@@ -549,14 +560,14 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="closing-section">
-          <picture>
-            <source media="(max-width: 820px)" srcSet={`${basePath}/couple.jpg`} />
-            <img className="closing-art" src={`${basePath}/couple.jpg`} alt="" width={935} height={1024} loading="lazy" decoding="async" />
-          </picture>
+        <section className="closing-section" aria-labelledby="closing-title">
           <div className="closing-card">
-            <span className="closing-monogram">س <span className="ampersand">&amp;</span> أ</span><p>بارك الله لكما وبارك عليكما</p><h2>وجمع بينكما في خير</h2><span className="closing-mark">ننتظركم بكل الحب</span>
+            <span className="closing-monogram">س <span className="ampersand">&amp;</span> أ</span>
+            <p>بارك الله لكما وبارك عليكما</p>
+            <h2 id="closing-title">وجمع بينكما في خير</h2>
+            <p className="closing-mark">ننتظركم بكل الحب</p>
           </div>
+          <CoupleArtwork alt="" />
         </section>
         <footer>
           <div className="footer-line">

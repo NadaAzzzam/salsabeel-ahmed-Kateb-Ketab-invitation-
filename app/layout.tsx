@@ -94,17 +94,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const couplePhoto = {
-    "--couple-photo": `url("${basePath}/couple.jpg")`,
-    "--couple-photo-mobile": `url("${basePath}/couple.jpg")`,
+  const artwork = {
     "--lace-doors": `url("${basePath}/lace-doors.jpg")`,
   } as CSSProperties;
 
   return (
-    <html lang="ar" dir="rtl" style={couplePhoto}>
+    <html lang="ar" dir="rtl" style={artwork}>
       <head>
         <link rel="mask-icon" href={`${basePath}/safari-pinned-tab.svg`} color="#b84370" />
-        <link rel="preload" as="image" href={`${basePath}/couple.jpg`} fetchPriority="high" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
