@@ -188,7 +188,7 @@ svg { width: 1.25em; height: 1.25em; }
 /* Hero */
 .hero {
   position: relative;
-  min-height: clamp(760px, 100svh, 940px);
+  height: 100svh;
   overflow: hidden;
   background: #c9e0f6;
   isolation: isolate;
@@ -197,36 +197,52 @@ svg { width: 1.25em; height: 1.25em; }
   position: absolute;
   z-index: -2;
   inset: -26px;
-  background: linear-gradient(rgba(227, 239, 246, .28), rgba(215, 231, 220, .18)), var(--couple-photo) center 45% / cover no-repeat;
+  background: linear-gradient(rgba(227, 239, 246, .22), rgba(215, 231, 220, .12)), var(--couple-photo) center 42% / cover no-repeat;
   content: "";
-  filter: blur(18px) saturate(.82);
-  opacity: .58;
+  filter: blur(16px) saturate(.9);
+  opacity: .72;
   transform: scale(1.06);
 }
 .hero::after {
   position: absolute;
   z-index: 1;
   inset: auto 0 0;
-  height: 24%;
-  background: linear-gradient(180deg, transparent, rgba(31, 45, 34, .2));
+  height: 72px;
+  background: linear-gradient(180deg, transparent, rgba(23, 36, 68, .12));
   content: "";
   pointer-events: none;
 }
 .hero > picture,
 .closing-section > picture { position: absolute; inset: 0; z-index: 0; display: block; }
-.hero-art { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 47%; }
+.hero-art {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 34%;
+  transform: scale(1.16);
+  transform-origin: center 12%;
+}
 .hero-tools { position: absolute; z-index: 4; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); }
 .hero .music-label { display: none; }
 .hero .music-control button { width: 44px; height: 44px; padding: 4px; border-radius: 50%; }
 .hero .music-icon { width: 36px; height: 36px; flex-basis: 36px; }
 .hero-arch {
-  position: relative;
+  position: absolute;
   z-index: 2;
   isolation: isolate;
-  width: min(680px, calc(100% - 48px));
-  margin: clamp(22px, 4vh, 40px) auto 0;
-  padding: clamp(20px, 3.2vh, 32px) clamp(22px, 4vw, 48px) clamp(12px, 1.8vh, 18px);
+  top: 0;
+  left: 50%;
+  width: min(640px, calc(100% - 16px));
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) 14px 6px;
   text-align: center;
+  transform: translateX(-50%);
 }
 .hero-arch::before {
   position: absolute;
@@ -246,13 +262,13 @@ svg { width: 1.25em; height: 1.25em; }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
   margin: 0;
   color: var(--rose);
   font-family: var(--font-display);
-  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  font-size: clamp(1rem, 3.4vw, 1.2rem);
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.45;
 }
 .bismillah::before,
 .bismillah::after {
@@ -264,20 +280,21 @@ svg { width: 1.25em; height: 1.25em; }
 }
 .hero-arch blockquote {
   max-width: 100%;
-  margin: 10px auto 0;
+  margin: 4px auto 0;
   color: #1a2744;
   font-family: var(--font-body);
-  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-size: clamp(.78rem, 2.7vw, .9rem);
   font-weight: 500;
-  line-height: 1.95;
+  line-height: 1.5;
   text-wrap: balance;
 }
 .poster-lead {
-  width: min(26rem, 72%);
+  width: min(24rem, 94%);
   max-width: 100%;
-  margin: 8px auto 0;
+  margin: 4px auto 0;
   color: #24324f;
-  font-size: clamp(.92rem, 1.7vw, 1.05rem);
+  font-size: clamp(.76rem, 2.5vw, .86rem);
+  line-height: 1.45;
   text-wrap: balance;
 }
 .hero h1 {
@@ -285,13 +302,13 @@ svg { width: 1.25em; height: 1.25em; }
   align-items: baseline;
   justify-content: center;
   flex-wrap: wrap;
-  gap: clamp(6px, 1.4vw, 16px);
-  margin: 4px 0 0;
+  gap: clamp(4px, 1.2vw, 12px);
+  margin: 2px 0 0;
   color: var(--rose);
   font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 5.4rem);
+  font-size: clamp(1.85rem, 8vw, 2.55rem);
   font-weight: 700;
-  line-height: 1.45;
+  line-height: 1.18;
 }
 .hero h1 > span:not(.ampersand) { white-space: nowrap; }
 .hero h1 .ampersand { color: inherit; font-size: .78em; }
@@ -300,10 +317,10 @@ svg { width: 1.25em; height: 1.25em; }
   align-items: center;
   grid-template-columns: 1fr auto 1fr;
   max-width: 26rem;
-  margin: 10px auto 0;
+  margin: 4px auto 0;
   color: #1a2744;
 }
-.poster-date > p { margin: 0; font-size: clamp(.92rem, 1.8vw, 1.05rem); font-weight: 500; line-height: 1.55; }
+.poster-date > p { margin: 0; font-size: clamp(.78rem, 2.6vw, .92rem); font-weight: 500; line-height: 1.4; }
 .poster-num {
   display: grid;
   justify-items: center;
@@ -315,14 +332,14 @@ svg { width: 1.25em; height: 1.25em; }
   line-height: 1.15;
 }
 .poster-num span, .poster-num small { font-size: .95rem; font-weight: 700; }
-.poster-num strong { font-size: clamp(2.3rem, 5vw, 3.15rem); font-weight: 700; line-height: .95; }
+.poster-num strong { font-size: clamp(1.7rem, 6vw, 2.15rem); font-weight: 700; line-height: .95; }
 .poster-venue {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin: 12px 0 0;
-  padding: 7px 16px 6px;
+  margin: 4px 0 0;
+  padding: 6px 14px 5px;
   border-radius: 999px;
   background: rgba(255, 250, 248, 0.94);
   color: #1a2744;
@@ -557,32 +574,11 @@ footer { display: flex; align-items: center; justify-content: center; flex-direc
 .publication-status.is-published { background: rgba(184, 67, 112,.12); color: var(--rose); font-weight: 700; }
 
 @media (min-width: 821px) {
-  .hero { min-height: clamp(860px, 100svh, 1080px); }
-  .hero::after { height: 10%; }
-  .hero-art {
-    right: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: center center;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
   .closing-section { min-height: clamp(820px, 100svh, 1040px); }
   .closing-art {
     object-fit: contain;
     object-position: center center;
   }
-  .hero-arch {
-    width: min(420px, 38%);
-    margin-top: clamp(16px, 3vh, 36px);
-    margin-right: clamp(20px, 3vw, 40px);
-    margin-left: auto;
-  }
-  .hero h1 { font-size: clamp(2.15rem, 3.4vw, 3.5rem); }
-  .hero-arch blockquote { font-size: clamp(.9rem, 1.55vw, 1.08rem); }
-  .poster-lead { width: min(22rem, 100%); }
 }
 
 @media (max-width: 980px) {
@@ -607,48 +603,6 @@ footer { display: flex; align-items: center; justify-content: center; flex-direc
 @media (max-width: 820px) {
   .pearl-clasp { width: clamp(102px, 32vw, 132px); }
   .envelope-prompt { top: calc(50% + clamp(86px, 26vw, 118px)); }
-  .hero {
-    min-height: 0;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    background: #e7f3fb;
-  }
-  .hero::before,
-  .hero::after { display: none; }
-  .hero > picture {
-    position: relative;
-    inset: auto;
-    order: 2;
-    width: 100%;
-  }
-  .hero-art {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    height: auto;
-    object-fit: contain;
-    object-position: center center;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .bismillah { font-size: 1.15rem; gap: 8px; }
-  .hero-arch { order: 1; width: min(calc(100% - 20px), 640px); margin: max(10px, env(safe-area-inset-top)) auto 0; padding: 15px 18px 8px; }
-  .hero-scroll {
-    order: 3;
-    position: relative;
-    top: auto;
-    bottom: auto;
-    left: auto;
-    margin: 12px auto 16px;
-    transform: none;
-  }
-  .hero-arch::before { border-radius: 180px 180px 18px 18px; }
-  .hero-arch blockquote { margin-top: 6px; font-size: .88rem; line-height: 1.62; }
-  .hero h1 { font-size: clamp(2.15rem, 9vw, 3.1rem); line-height: 1.25; }
-  .poster-lead { margin-top: 5px; font-size: .84rem; }
-  .poster-date { margin-top: 6px; }
-  .poster-venue { margin-top: 6px; }
   .closing-section {
     min-height: 0;
     height: auto;
@@ -700,23 +654,25 @@ footer { display: flex; align-items: center; justify-content: center; flex-direc
   .publication-toolbar button { flex: 1; }
 }
 
+@media (max-width: 699px) {
+  .bismillah::before, .bismillah::after { display: none; }
+}
+
 @media (max-width: 520px) {
-  .hero { min-height: 0; }
   .hero-tools { top: max(10px, env(safe-area-inset-top)); left: 10px; }
   .hero .music-control button { width: 44px; height: 44px; }
   .hero .music-icon { width: 36px; height: 36px; flex-basis: 36px; }
-  .hero-arch { width: calc(100% - 20px); margin-top: max(8px, env(safe-area-inset-top)); padding: 14px 14px 10px; }
-  .hero-arch blockquote { font-size: .8rem; line-height: 1.55; }
-  .bismillah { padding-inline: 30px; font-size: 1.04rem; line-height: 1.5; }
-  .bismillah::before, .bismillah::after { display: none; }
-  .poster-lead { width: min(100%, 22rem); font-size: .79rem; line-height: 1.55; }
-  .hero h1 { gap: 5px 9px; margin-top: 5px; font-size: clamp(2rem, 10.5vw, 2.75rem); line-height: 1.16; }
-  .poster-date > p { font-size: .78rem; line-height: 1.45; }
-  .poster-num { min-width: 4.25rem; margin-inline: 7px; padding-inline: 9px; }
-  .poster-num span, .poster-num small { font-size: .76rem; }
-  .poster-num strong { font-size: 2.05rem; }
-  .poster-venue { font-size: .82rem; line-height: 1.5; }
-  .hero-scroll { top: auto; min-height: 46px; padding-inline: 16px; white-space: nowrap; }
+  .hero-arch { width: calc(100% - 16px); padding: max(10px, env(safe-area-inset-top)) 10px 4px; }
+  .hero-arch blockquote { font-size: .76rem; line-height: 1.45; }
+  .bismillah { padding-inline: 28px; font-size: .98rem; line-height: 1.4; }
+  .poster-lead { width: min(100%, 22rem); font-size: .74rem; line-height: 1.4; }
+  .hero h1 { gap: 4px 8px; margin-top: 2px; font-size: clamp(1.7rem, 8.4vw, 2.2rem); line-height: 1.12; }
+  .poster-date > p { font-size: .72rem; line-height: 1.35; }
+  .poster-num { min-width: 3.6rem; margin-inline: 6px; padding-inline: 8px; }
+  .poster-num span, .poster-num small { font-size: .72rem; }
+  .poster-num strong { font-size: 1.7rem; }
+  .poster-venue { font-size: .76rem; line-height: 1.4; }
+  .hero-scroll { min-height: 42px; padding-inline: 14px; white-space: nowrap; }
   .date-poster { top: 16px; right: 6px; }
   .date-poster strong { font-size: clamp(4.2rem, 18vw, 6.5rem); }
   .section-heading h2, .map-copy h2, .wishes-copy h2, .closing-card h2 { font-size: clamp(2rem, 11vw, 2.8rem); line-height: 1.45; }
@@ -755,25 +711,82 @@ footer { display: flex; align-items: center; justify-content: center; flex-direc
     bottom: auto;
     transform: translateX(-50%);
   }
-  .hero { min-height: auto; padding-bottom: 4px; }
-  .hero-arch { margin-top: 4px; padding-top: 8px; padding-bottom: 4px; }
-  .bismillah { font-size: 1rem; gap: 8px; }
-  .hero-arch blockquote { margin-top: 2px; font-size: .78rem; line-height: 1.35; }
-  .poster-lead { margin-top: 2px; font-size: .76rem; line-height: 1.4; }
-  .hero h1 { margin-top: 0; font-size: clamp(1.55rem, 4.6vw, 2.15rem); line-height: 1.12; }
+  .hero-arch { padding-top: 6px; padding-bottom: 2px; }
+  .bismillah { font-size: .92rem; gap: 8px; }
+  .hero-arch blockquote { margin-top: 2px; font-size: .72rem; line-height: 1.3; }
+  .poster-lead { margin-top: 2px; font-size: .7rem; line-height: 1.3; }
+  .hero h1 { margin-top: 0; font-size: clamp(1.4rem, 4.2vw, 1.85rem); line-height: 1.1; }
   .poster-date, .poster-venue { margin-top: 2px; }
-  .poster-num strong { font-size: 1.7rem; }
-  .hero-scroll {
-    position: relative;
-    top: auto;
-    right: auto;
+  .poster-num strong { font-size: 1.45rem; }
+  .hero-scroll { bottom: 6px; }
+  .closing-section { min-height: auto; padding-top: 16px; padding-bottom: 16px; }
+}
+
+@media (min-width: 700px) {
+  .hero::before { opacity: .84; }
+  .hero::after { height: 56px; background: linear-gradient(180deg, transparent, rgba(23, 36, 68, .08)); }
+  .hero-art {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 46% 18%;
+    transform: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .hero-arch {
+    top: 0;
+    right: clamp(8px, 1.6vw, 24px);
+    bottom: auto;
     left: auto;
-    display: flex;
-    width: fit-content;
-    margin: 8px auto 10px;
+    display: block;
+    width: min(430px, 40%);
+    padding: clamp(22px, 4.5vh, 52px) clamp(12px, 1.5vw, 22px) clamp(42px, 7vh, 84px);
     transform: none;
   }
-  .closing-section { min-height: auto; padding-top: 16px; padding-bottom: 16px; }
+  .hero-arch::before {
+    border-radius: min(260px, 22vw) min(260px, 22vw) 0 0;
+    background: linear-gradient(180deg, rgba(255,252,250,.95) 0%, rgba(255,252,250,.92) 58%, rgba(255,252,250,.5) 82%, transparent 100%);
+    box-shadow: 0 0 36px 12px rgba(255,252,250,.62);
+  }
+  .bismillah { gap: 12px; font-size: clamp(1.15rem, 1.9vw, 1.65rem); line-height: 1.5; }
+  .bismillah::before,
+  .bismillah::after { display: block; width: clamp(28px, 4vw, 64px); }
+  .hero-arch blockquote { margin-top: 8px; font-size: clamp(.88rem, 1.35vw, 1.05rem); line-height: 1.7; }
+  .poster-lead { width: min(20rem, 100%); margin-top: 6px; font-size: clamp(.84rem, 1.25vw, .98rem); line-height: 1.55; }
+  .hero h1 { gap: 6px 10px; margin-top: 2px; font-size: clamp(2.05rem, 3.3vw, 3.55rem); line-height: 1.25; }
+  .poster-date { margin-top: 8px; }
+  .poster-date > p { font-size: clamp(.78rem, 1.25vw, .95rem); line-height: 1.45; }
+  .poster-num { min-width: 4.4rem; margin-inline: 8px; padding-inline: 10px; }
+  .poster-num span, .poster-num small { font-size: .84rem; }
+  .poster-num strong { font-size: clamp(1.9rem, 3.2vw, 2.7rem); }
+  .poster-venue {
+    margin-top: 8px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    font-size: clamp(.88rem, 1.3vw, 1.02rem);
+  }
+}
+
+@media (min-width: 1100px) {
+  .hero-art { object-position: 50% 16%; }
+  .hero-arch { width: min(460px, 36%); }
+  .hero h1 { font-size: clamp(2.6rem, 3.5vw, 3.9rem); }
+}
+
+@media (min-width: 700px) and (max-height: 640px) {
+  .hero-arch { padding-top: 10px; padding-bottom: 16px; }
+  .bismillah { font-size: 1rem; }
+  .hero-arch blockquote { margin-top: 2px; font-size: .78rem; line-height: 1.35; }
+  .poster-lead { margin-top: 2px; font-size: .74rem; }
+  .hero h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); line-height: 1.12; }
+  .poster-date, .poster-venue { margin-top: 2px; }
+  .poster-num strong { font-size: 1.55rem; }
 }
 
 @media (max-width: 380px) {
