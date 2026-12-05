@@ -8,9 +8,9 @@ export type GuestWish = {
 
 const wishesEndpoint =
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://nura-wedding-wishes.bonto.run/api/wishes";
+  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
 const publishedWishesEndpoint = `${wishesEndpoint.replace(/\/$/, "")}/published`;
-const sessionName = "nura-wishes-session";
+const sessionName = "salsabeel-wishes-session";
 const wrongLogin = "اسم المستخدم أو كلمة المرور غير صحيحة.";
 
 async function readError(response: Response, fallback: string) {

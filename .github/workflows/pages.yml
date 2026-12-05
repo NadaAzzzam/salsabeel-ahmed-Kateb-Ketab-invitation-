@@ -28,9 +28,9 @@ jobs:
         env:
           STATIC_EXPORT: "1"
           NEXT_PUBLIC_STATIC_SITE: "1"
-          NEXT_PUBLIC_BASE_PATH: /nura-abdelrahman-wedding-invitation
+          NEXT_PUBLIC_BASE_PATH: /salsabeel-ahmed-Kateb-Ketab-invitation-
           NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io
-          NEXT_PUBLIC_WISHES_ENDPOINT: https://nura-wedding-wishes.bonto.run/api/wishes
+          NEXT_PUBLIC_WISHES_ENDPOINT: https://salsabeel-ahmed-wishes.bonto.run/api/wishes
         run: node scripts/export-github-pages.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

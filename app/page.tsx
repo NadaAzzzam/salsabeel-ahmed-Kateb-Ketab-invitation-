@@ -5,23 +5,27 @@ import { basePath, invitationJsonLd, mapsUrl } from "./site";
 import { listPublishedWishes, type GuestWish } from "./wishes-client";
 
 const INVITATION = {
-  groom: "عبدالرحمن",
-  bride: "نورا",
-  dateTime: "2026-11-06T18:00:00+02:00",
+  groom: "أحمد",
+  bride: "سلسبيل",
+  dateTime: "2026-12-25T15:30:00+02:00",
   day: "الجمعة",
-  gregorianDate: "6 نوفمبر 2026",
-  hijriDate: "26 جمادى الأولى 1448 هـ",
-  time: "بعد صلاة العصر",
-  venue: "مسجد عبدالله بن مسعود",
-  area: "عين شمس، القاهرة",
-  coordinates: [30.130129, 31.356288] as [number, number],
+  gregorianDate: "25 ديسمبر 2026",
+  hijriDate: "16 رجب 1448 هـ",
+  time: "من ٣:٣٠ إلى ٥:٠٠ مساءً",
+  timeNote: "إن شاء الله",
+  venue: "دار مناسبات آل ياسر",
+  womenHall: "قاعة الروضة",
+  menHall: "قاعة الفردوس",
+  hallNote: "القاعتان في المبنى نفسه، السيدات في الدور العلوي والرجال في الدور الأرضي",
+  area: "شارع الجزيرة، التسعين الجنوبي، القاهرة الجديدة",
+  coordinates: [30.0061307, 31.4861263] as [number, number],
   mapSearchUrl: mapsUrl,
 };
 
 const VOCAL_TRACK_ID = "qxjRGJezZkQ";
 const wishesEndpoint =
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://nura-wedding-wishes.bonto.run/api/wishes";
+  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
 
 type RemainingTime = {
   days: number;
@@ -287,7 +291,7 @@ function VenueMap() {
       mapInstance = leaflet.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: false }).setView(INVITATION.coordinates, 16);
       leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "" }).addTo(mapInstance);
       const markerIcon = leaflet.divIcon({ className: "venue-marker", html: '<span aria-hidden="true">♥</span>', iconSize: [48, 48], iconAnchor: [24, 46] });
-      leaflet.marker(INVITATION.coordinates, { icon: markerIcon }).addTo(mapInstance).bindPopup(`<strong>${INVITATION.venue}</strong><br />${INVITATION.area}`);
+      leaflet.marker(INVITATION.coordinates, { icon: markerIcon }).addTo(mapInstance).bindPopup(`<strong>${INVITATION.venue}</strong><br />${INVITATION.womenHall} للسيدات<br />${INVITATION.menHall} للرجال<br />${INVITATION.area}`);
     });
 
     return () => {
@@ -474,13 +478,13 @@ export default function Home() {
       <main className={`invitation ${opening || opened ? "is-visible" : "is-waiting"}`}>
         <section className="hero" aria-labelledby="invitation-title">
           <picture>
-            <source media="(max-width: 820px)" srcSet={`${basePath}/watercolor-couple-mobile.jpg`} />
+            <source media="(max-width: 820px)" srcSet={`${basePath}/couple.jpg`} />
             <img
               className="hero-art"
-              src={`${basePath}/watercolor-couple.png`}
-              alt="رسم مائي لعبدالرحمن ونورا في دعوة عقد القران"
-              width={1026}
-              height={1536}
+              src={`${basePath}/couple.jpg`}
+              alt="سلسبيل وأحمد في دعوة عقد القران"
+              width={935}
+              height={1024}
               fetchPriority="high"
               decoding="async"
             />
@@ -490,17 +494,17 @@ export default function Home() {
             <p className="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
             <blockquote>وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا<br />لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</blockquote>
             <p className="poster-lead">بقلوب تغمرها الفرح نتشرف بدعوتكم لحضور عقد قران</p>
-            <h1 id="invitation-title"><span>{INVITATION.groom}</span><span className="ampersand">&amp;</span><span>{INVITATION.bride}</span></h1>
+            <h1 id="invitation-title"><span>{INVITATION.bride}</span><span className="ampersand">&amp;</span><span>{INVITATION.groom}</span></h1>
             <div className="poster-date">
-              <p>{INVITATION.time}</p>
+              <p>من ٣:٣٠<br />إلى ٥ مساءً</p>
               <div className="poster-num">
-                <span>نوفمبر</span>
-                <strong><time dateTime="2026-11-06">6</time></strong>
+                <span>ديسمبر</span>
+                <strong><time dateTime="2026-12-25">25</time></strong>
                 <small>2026</small>
               </div>
               <p>{INVITATION.day}</p>
             </div>
-            <address className="poster-venue"><Icon name="location" /><span>ب{INVITATION.venue}<br />بعين شمس</span></address>
+            <address className="poster-venue"><Icon name="location" /><span>{INVITATION.venue}</span></address>
           </div>
           <a className="hero-scroll" href="#details">
             <span>اكتشفوا تفاصيل يومنا</span>
@@ -509,7 +513,7 @@ export default function Home() {
         </section>
 
         <section className="details-section" id="details" aria-labelledby="details-title">
-          <div className="date-poster" aria-hidden="true"><span>NOV</span><strong>06</strong><small>2026</small></div>
+          <div className="date-poster" aria-hidden="true"><span>DEC</span><strong>25</strong><small>2026</small></div>
           <div className="section-heading">
             <p className="eyebrow">موعدنا يقترب</p>
             <h2 id="details-title">نلتقي على خير ومحبة</h2>
@@ -517,16 +521,17 @@ export default function Home() {
           </div>
           <Countdown />
           <div className="detail-grid">
-            <article className="detail-card"><span className="detail-icon"><Icon name="calendar" /></span><p>اليوم والتاريخ</p><h3><time dateTime="2026-11-06">{INVITATION.day}<br />{INVITATION.gregorianDate}</time></h3><span>{INVITATION.hijriDate}</span></article>
-            <article className="detail-card featured"><span className="detail-icon"><Icon name="clock" /></span><p>الموعد</p><h3><time dateTime="2026-11-06T18:00:00+02:00">{INVITATION.time}</time></h3><span>نسعد بوصولكم قبل الموعد بقليل</span></article>
-            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3><span>{INVITATION.area}</span></address></article>
+            <article className="detail-card"><span className="detail-icon"><Icon name="calendar" /></span><p>اليوم والتاريخ</p><h3><time dateTime="2026-12-25">{INVITATION.day}<br />{INVITATION.gregorianDate}</time></h3><span>{INVITATION.hijriDate}</span></article>
+            <article className="detail-card featured"><span className="detail-icon"><Icon name="clock" /></span><p>الموعد</p><h3><time dateTime="2026-12-25T15:30:00+02:00">{INVITATION.time}</time></h3><span>{INVITATION.timeNote}</span></article>
+            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3><span>{INVITATION.womenHall} للسيدات، الدور العلوي<br />{INVITATION.menHall} للرجال، الدور الأرضي<br />{INVITATION.area}</span></address></article>
           </div>
         </section>
 
         <section className="map-section" id="place" aria-labelledby="map-title">
           <div className="map-copy">
             <p className="eyebrow">مكان اللقاء</p><h2 id="map-title">خطوتكم إلينا<br />تكمّل فرحتنا</h2>
-            <address className="venue-line"><Icon name="location" /><p>{INVITATION.venue}<br />{INVITATION.area}</p></address>
+            <p className="hall-note">القاعتان في المبنى نفسه.<br />السيدات في الدور العلوي والرجال في الدور الأرضي.</p>
+            <address className="venue-line"><Icon name="location" /><p>{INVITATION.venue}<br />{INVITATION.womenHall} للسيدات في الأعلى<br />{INVITATION.menHall} للرجال في الأسفل<br />{INVITATION.area}</p></address>
             <a href={INVITATION.mapSearchUrl} target="_blank" rel="noopener noreferrer" className="directions-button"><span>افتحوا اتجاهات الوصول</span><Icon name="arrow" /></a>
           </div>
           <div className="map-frame"><VenueMap /></div>
@@ -546,25 +551,25 @@ export default function Home() {
 
         <section className="closing-section">
           <picture>
-            <source media="(max-width: 820px)" srcSet={`${basePath}/watercolor-couple-mobile.jpg`} />
-            <img className="closing-art" src={`${basePath}/watercolor-couple.png`} alt="" width={1026} height={1536} loading="lazy" decoding="async" />
+            <source media="(max-width: 820px)" srcSet={`${basePath}/couple.jpg`} />
+            <img className="closing-art" src={`${basePath}/couple.jpg`} alt="" width={935} height={1024} loading="lazy" decoding="async" />
           </picture>
           <div className="closing-card">
-            <span className="closing-monogram">ع <span className="ampersand">&amp;</span> ن</span><p>بارك الله لكما وبارك عليكما</p><h2>وجمع بينكما في خير</h2><span className="closing-mark">ننتظركم بكل الحب</span>
+            <span className="closing-monogram">س <span className="ampersand">&amp;</span> أ</span><p>بارك الله لكما وبارك عليكما</p><h2>وجمع بينكما في خير</h2><span className="closing-mark">ننتظركم بكل الحب</span>
           </div>
         </section>
         <footer>
           <div className="footer-line">
-            <span className="footer-names">عبدالرحمن <span className="ampersand">&amp;</span> نورا</span>
+            <span className="footer-names">{INVITATION.bride} <span className="ampersand">&amp;</span> {INVITATION.groom}</span>
             <span className="footer-flower">✦</span>
-            <time dateTime="2026-11-06">6 نوفمبر 2026</time>
+            <time dateTime="2026-12-25">{INVITATION.gregorianDate}</time>
           </div>
           <nav className="footer-nav" aria-label="أقسام الدعوة">
             <a href="#details">الموعد</a>
             <a href="#place">المكان</a>
             <a href="#wishes">رسائلكم</a>
           </nav>
-          <p className="footer-credit" lang="en" dir="ltr">Made with love by sister of the bride. Wishing you both all the best.</p>
+          <p className="footer-credit" lang="en" dir="ltr"><a className="footer-credit-link" href="mailto:nadaazzam123@outlook.com">made by NadaAzzzam</a></p>
         </footer>
       </main>
 
@@ -582,7 +587,7 @@ export default function Home() {
           <span className="lacy-door lacy-door-right" aria-hidden="true" />
           {/* <span className="envelope-prompt">
             <strong>افتحوا دعوتكم</strong>
-            <small>عبدالرحمن <span aria-hidden="true">&amp;</span> نورا</small>
+            <small>سلسبيل <span aria-hidden="true">&amp;</span> أحمد</small>
           </span> */}
         </button>
       ) : null}

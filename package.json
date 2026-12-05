@@ -1,5 +1,5 @@
 {
-  "name": "abdelrahman-noura-wedding",
+  "name": "salsabeel-ahmed-kateb-ketab",
   "version": "0.1.0",
   "private": true,
   "engines": {
@@ -42,7 +42,7 @@
     "wrangler": "4.92.0"
   },
   "type": "module",
-  "displayName": "دعوة عقد قران عبدالرحمن ونورا",
+  "displayName": "دعوة عقد قران سلسبيل وأحمد",
   "description": "A clean full-stack starter running on\r [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and\r Drizzle support.",
   "main": "index.js",
   "directories": {
@@ -51,13 +51,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NadaAzzzam/nura-abdelrahman-wedding-invitation.git"
+    "url": "git+https://github.com/NadaAzzzam/salsabeel-ahmed-Kateb-Ketab-invitation-.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/NadaAzzzam/nura-abdelrahman-wedding-invitation/issues"
+    "url": "https://github.com/NadaAzzzam/salsabeel-ahmed-Kateb-Ketab-invitation-/issues"
   },
-  "homepage": "https://github.com/NadaAzzzam/nura-abdelrahman-wedding-invitation#readme"
+  "homepage": "https://github.com/NadaAzzzam/salsabeel-ahmed-Kateb-Ketab-invitation-#readme"
 }

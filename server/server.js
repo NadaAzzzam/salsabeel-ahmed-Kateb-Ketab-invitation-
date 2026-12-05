@@ -9,7 +9,7 @@ const adminUser = process.env.ADMIN_USER || "";
 const adminPassword = process.env.ADMIN_PASSWORD || "";
 const sessionSecret =
   process.env.WISHES_SESSION_SECRET ||
-  createHash("sha256").update(`nura-wishes:${adminPassword}`).digest("hex");
+  createHash("sha256").update(`salsabeel-ahmed-wishes:${adminPassword}`).digest("hex");
 const sessionMs = 7 * 24 * 60 * 60 * 1000;
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS ||

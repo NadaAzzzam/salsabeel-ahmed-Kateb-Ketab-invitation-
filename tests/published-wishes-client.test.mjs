@@ -3,7 +3,7 @@ import test from "node:test";
 
 const wishesEndpoint =
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://nura-wedding-wishes.bonto.run/api/wishes";
+  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
 const publishedWishesEndpoint = `${wishesEndpoint.replace(/\/$/, "")}/published`;
 const wishesClient = await import("../app/wishes-client.ts");
 

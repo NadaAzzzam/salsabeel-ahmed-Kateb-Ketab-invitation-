@@ -8,7 +8,7 @@ const hiddenApiDir = path.join(root, ".api-static-export-backup");
 
 process.env.STATIC_EXPORT = "1";
 process.env.NEXT_PUBLIC_STATIC_SITE ??= "1";
-process.env.NEXT_PUBLIC_BASE_PATH ??= "/nura-abdelrahman-wedding-invitation";
+process.env.NEXT_PUBLIC_BASE_PATH ??= "/salsabeel-ahmed-Kateb-Ketab-invitation-";
 
 async function moveDir(from, to) {
   await rm(to, { recursive: true, force: true });

@@ -9,7 +9,7 @@ import test from "node:test";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 async function startServer() {
-  const directory = await mkdtemp(path.join(tmpdir(), "nura-wishes-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "salsabeel-wishes-"));
   const port = 39000 + Math.floor(Math.random() * 1000);
   const child = spawn(process.execPath, ["server/server.js"], {
     cwd: root,

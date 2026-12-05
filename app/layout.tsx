@@ -7,7 +7,7 @@ import { basePath, invitation, searchKeywords, shareImage, siteOrigin } from "./
 const coupleNames = `${invitation.groom} و${invitation.bride}`;
 
 export const viewport: Viewport = {
-  themeColor: "#a6535c",
+  themeColor: "#b84370",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -66,9 +66,9 @@ export const metadata: Metadata = {
   },
   other: {
     "geo.region": "EG-C",
-    "geo.placename": "عين شمس، القاهرة",
-    "geo.position": "30.130129;31.356288",
-    ICBM: "30.130129, 31.356288",
+    "geo.placename": "القاهرة الجديدة، القاهرة",
+    "geo.position": "30.0061307;31.4861263",
+    ICBM: "30.0061307, 31.4861263",
   },
   twitter: {
     card: "summary_large_image",
@@ -95,17 +95,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const couplePhoto = {
-    "--couple-photo": `url("${basePath}/watercolor-couple.png")`,
-    "--couple-photo-mobile": `url("${basePath}/watercolor-couple-mobile.jpg")`,
+    "--couple-photo": `url("${basePath}/couple.jpg")`,
+    "--couple-photo-mobile": `url("${basePath}/couple.jpg")`,
     "--lace-doors": `url("${basePath}/lace-doors.jpg")`,
   } as CSSProperties;
 
   return (
     <html lang="ar" dir="rtl" style={couplePhoto}>
       <head>
-        <link rel="mask-icon" href={`${basePath}/safari-pinned-tab.svg`} color="#a6535c" />
-        <link rel="preload" as="image" href={`${basePath}/watercolor-couple-mobile.jpg`} media="(max-width: 820px)" fetchPriority="high" />
-        <link rel="preload" as="image" href={`${basePath}/watercolor-couple.png`} media="(min-width: 821px)" fetchPriority="high" />
+        <link rel="mask-icon" href={`${basePath}/safari-pinned-tab.svg`} color="#b84370" />
+        <link rel="preload" as="image" href={`${basePath}/couple.jpg`} fetchPriority="high" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

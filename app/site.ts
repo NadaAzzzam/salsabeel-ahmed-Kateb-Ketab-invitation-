@@ -4,47 +4,53 @@ const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000")
 export { basePath, siteOrigin };
 
 export const invitation = {
-  groom: "عبدالرحمن",
-  bride: "نورا",
-  title: "دعوة عقد قران عبدالرحمن ونورا | 6 نوفمبر 2026",
+  groom: "أحمد",
+  bride: "سلسبيل",
+  title: "دعوة عقد قران سلسبيل وأحمد | 25 ديسمبر 2026",
   description:
-    "نتشرف بدعوتكم لحضور عقد قران عبدالرحمن ونورا يوم الجمعة 6 نوفمبر 2026، الموافق 26 جمادى الأولى 1448 هـ، بعد صلاة العصر، في مسجد عبدالله بن مسعود بعين شمس، القاهرة.",
+    "نتشرف بدعوتكم لحضور عقد قران سلسبيل وأحمد يوم الجمعة 25 ديسمبر 2026، الموافق 16 رجب 1448 هـ، من الثالثة والنصف حتى الخامسة مساءً إن شاء الله، في دار مناسبات آل ياسر بالقاهرة الجديدة. قاعة الروضة للسيدات في الدور العلوي، وقاعة الفردوس للرجال في الدور الأرضي.",
   shareDescription:
-    "شاركونا فرحتنا يوم الجمعة 6 نوفمبر 2026، بعد صلاة العصر، في مسجد عبدالله بن مسعود بعين شمس.",
-  dateTime: "2026-11-06T18:00:00+02:00",
+    "شاركونا فرحتنا يوم الجمعة 25 ديسمبر 2026، من ٣:٣٠ إلى ٥:٠٠ مساءً، في دار مناسبات آل ياسر بالقاهرة الجديدة.",
+  dateTime: "2026-12-25T15:30:00+02:00",
   day: "الجمعة",
-  gregorianDate: "6 نوفمبر 2026",
-  hijriDate: "26 جمادى الأولى 1448 هـ",
-  time: "بعد صلاة العصر",
-  venue: "مسجد عبدالله بن مسعود",
-  area: "عين شمس، القاهرة",
-  coordinates: [30.130129, 31.356288] as const,
+  gregorianDate: "25 ديسمبر 2026",
+  hijriDate: "16 رجب 1448 هـ",
+  time: "من ٣:٣٠ إلى ٥:٠٠ مساءً",
+  timeNote: "إن شاء الله",
+  venue: "دار مناسبات آل ياسر",
+  womenHall: "قاعة الروضة",
+  menHall: "قاعة الفردوس",
+  hallNote: "القاعتان في المبنى نفسه، السيدات في الدور العلوي والرجال في الدور الأرضي",
+  area: "شارع الجزيرة، التسعين الجنوبي، القاهرة الجديدة",
+  coordinates: [30.0061307, 31.4861263] as const,
 };
 
 export const searchKeywords = [
   "دعوة عقد قران",
   "عقد قران",
-  "عبدالرحمن ونورا",
-  "نورا وعبدالرحمن",
-  invitation.groom,
+  "كتب كتاب",
+  "سلسبيل وأحمد",
+  "أحمد وسلسبيل",
   invitation.bride,
+  invitation.groom,
   "دعوة زفاف",
   invitation.gregorianDate,
   invitation.hijriDate,
   invitation.venue,
-  "مسجد عبدالله بن مسعود عين شمس",
-  "عين شمس",
-  "القاهرة",
+  invitation.womenHall,
+  invitation.menHall,
+  "دار مناسبات آل ياسر",
+  "القاهرة الجديدة",
+  "التسعين الجنوبي",
 ];
 
-export const mapsUrl =
-  "https://www.google.com/maps/search/?api=1&query=30.130129,31.356288";
+export const mapsUrl = "https://maps.app.goo.gl/1co1gwFzgVBiWjMZA?g_st=iw";
 
 export const shareImage = {
   url: `${basePath}/og.jpg`,
-  width: 864,
-  height: 1536,
-  alt: "دعوة عقد قران عبدالرحمن ونورا — 6 نوفمبر 2026",
+  width: 935,
+  height: 1024,
+  alt: "دعوة عقد قران سلسبيل وأحمد — 25 ديسمبر 2026",
   type: "image/jpeg" as const,
 };
 
@@ -78,8 +84,8 @@ export const invitationJsonLd = {
       isPartOf: { "@id": `${pageUrl}#website` },
       about: { "@id": `${pageUrl}#event` },
       primaryImageOfPage: { "@id": `${pageUrl}#share-image` },
-      datePublished: "2026-10-14",
-      dateModified: "2026-10-15",
+      datePublished: "2026-12-05",
+      dateModified: "2026-12-05",
     },
     {
       "@type": "ImageObject",
@@ -94,14 +100,14 @@ export const invitationJsonLd = {
     {
       "@type": "Event",
       "@id": `${pageUrl}#event`,
-      name: "عقد قران عبدالرحمن ونورا",
+      name: "عقد قران سلسبيل وأحمد",
       description: invitation.description,
       startDate: invitation.dateTime,
       eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
       eventStatus: "https://schema.org/EventScheduled",
       inLanguage: "ar-EG",
       isAccessibleForFree: true,
-      image: [shareImageUrl, absoluteUrl("/watercolor-couple.png")],
+      image: [shareImageUrl, absoluteUrl("/couple.jpg")],
       url: pageUrl,
       keywords: searchKeywords.join(", "),
       location: {
@@ -110,8 +116,8 @@ export const invitationJsonLd = {
         hasMap: mapsUrl,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "عين شمس الشرقية، قسم عين شمس",
-          addressLocality: "عين شمس",
+          streetAddress: "شارع الجزيرة، متفرع من التسعين الجنوبي",
+          addressLocality: "القاهرة الجديدة",
           addressRegion: "القاهرة",
           addressCountry: "EG",
         },

@@ -4,7 +4,7 @@ import { publishedWishes } from "../../../db/schema";
 
 const wishesEndpoint =
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://nura-wedding-wishes.bonto.run/api/wishes";
+  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
 
 type ModerationPayload = {
   ids?: unknown;

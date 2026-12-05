@@ -2,18 +2,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
     <radialGradient id="wax" cx="50%" cy="42%" r="68%">
-      <stop offset="0%" stop-color="#d98990"/>
-      <stop offset="46%" stop-color="#b85d66"/>
-      <stop offset="78%" stop-color="#8d4048"/>
-      <stop offset="100%" stop-color="#6d2c34"/>
+      <stop offset="0%" stop-color="#f3c4d4"/>
+      <stop offset="46%" stop-color="#e08aaa"/>
+      <stop offset="78%" stop-color="#1e3a78"/>
+      <stop offset="100%" stop-color="#152a5c"/>
     </radialGradient>
     <radialGradient id="gloss" cx="50%" cy="12%" r="48%">
       <stop offset="0%" stop-color="#fff6ee" stop-opacity="0.55"/>
       <stop offset="38%" stop-color="#fff6ee" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="shade" cx="50%" cy="88%" r="55%">
-      <stop offset="0%" stop-color="#4a1c22" stop-opacity="0.28"/>
-      <stop offset="55%" stop-color="#4a1c22" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#152a5c" stop-opacity="0.28"/>
+      <stop offset="55%" stop-color="#152a5c" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <circle cx="32" cy="32" r="30.2" fill="url(#wax)"/>
