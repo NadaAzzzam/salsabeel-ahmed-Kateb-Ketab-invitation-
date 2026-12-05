@@ -16,7 +16,7 @@ const INVITATION = {
   venue: "دار مناسبات آل ياسر",
   womenHall: "قاعة الروضة",
   menHall: "قاعة الفردوس",
-  hallNote: "القاعتان في المبنى نفسه، السيدات في الدور العلوي والرجال في الدور الأرضي",
+  hallNote: "القاعتان في المبنى نفسه، السيدات في الدور الأرضي والرجال في الدور العلوي",
   area: "شارع الجزيرة، التسعين الجنوبي، القاهرة الجديدة",
   coordinates: [30.0061307, 31.4861263] as [number, number],
   mapSearchUrl: mapsUrl,
@@ -291,7 +291,7 @@ function VenueMap() {
       mapInstance = leaflet.map(mapElement.current, { zoomControl: true, scrollWheelZoom: false, attributionControl: false }).setView(INVITATION.coordinates, 16);
       leaflet.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "" }).addTo(mapInstance);
       const markerIcon = leaflet.divIcon({ className: "venue-marker", html: '<span aria-hidden="true">♥</span>', iconSize: [48, 48], iconAnchor: [24, 46] });
-      leaflet.marker(INVITATION.coordinates, { icon: markerIcon }).addTo(mapInstance).bindPopup(`<strong>${INVITATION.venue}</strong><br />${INVITATION.womenHall} للسيدات<br />${INVITATION.menHall} للرجال<br />${INVITATION.area}`);
+      leaflet.marker(INVITATION.coordinates, { icon: markerIcon }).addTo(mapInstance).bindPopup(`<strong>${INVITATION.venue}</strong><br />${INVITATION.womenHall} للسيدات في الأسفل<br />${INVITATION.menHall} للرجال في الأعلى<br />${INVITATION.area}`);
     });
 
     return () => {
@@ -523,15 +523,15 @@ export default function Home() {
           <div className="detail-grid">
             <article className="detail-card"><span className="detail-icon"><Icon name="calendar" /></span><p>اليوم والتاريخ</p><h3><time dateTime="2026-12-25">{INVITATION.day}<br />{INVITATION.gregorianDate}</time></h3><span>{INVITATION.hijriDate}</span></article>
             <article className="detail-card featured"><span className="detail-icon"><Icon name="clock" /></span><p>الموعد</p><h3><time dateTime="2026-12-25T15:30:00+02:00">{INVITATION.time}</time></h3><span>{INVITATION.timeNote}</span></article>
-            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3><span>{INVITATION.womenHall} للسيدات، الدور العلوي<br />{INVITATION.menHall} للرجال، الدور الأرضي<br />{INVITATION.area}</span></address></article>
+            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3><span>{INVITATION.womenHall} للسيدات، الدور الأرضي<br />{INVITATION.menHall} للرجال، الدور العلوي<br />{INVITATION.area}</span></address></article>
           </div>
         </section>
 
         <section className="map-section" id="place" aria-labelledby="map-title">
           <div className="map-copy">
             <p className="eyebrow">مكان اللقاء</p><h2 id="map-title">خطوتكم إلينا<br />تكمّل فرحتنا</h2>
-            <p className="hall-note">القاعتان في المبنى نفسه.<br />السيدات في الدور العلوي والرجال في الدور الأرضي.</p>
-            <address className="venue-line"><Icon name="location" /><p>{INVITATION.venue}<br />{INVITATION.womenHall} للسيدات في الأعلى<br />{INVITATION.menHall} للرجال في الأسفل<br />{INVITATION.area}</p></address>
+            <p className="hall-note">القاعتان في المبنى نفسه.<br />السيدات في الدور الأرضي والرجال في الدور العلوي.</p>
+            <address className="venue-line"><Icon name="location" /><p>{INVITATION.venue}<br />{INVITATION.womenHall} للسيدات في الأسفل<br />{INVITATION.menHall} للرجال في الأعلى<br />{INVITATION.area}</p></address>
             <a href={INVITATION.mapSearchUrl} target="_blank" rel="noopener noreferrer" className="directions-button"><span>افتحوا اتجاهات الوصول</span><Icon name="arrow" /></a>
           </div>
           <div className="map-frame"><VenueMap /></div>
