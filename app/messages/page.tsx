@@ -22,6 +22,7 @@ function formatWishDate(value: string) {
     month: "long",
     hour: "numeric",
     minute: "2-digit",
+    numberingSystem: "latn",
   }).format(date);
 }
 

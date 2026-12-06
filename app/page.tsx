@@ -11,7 +11,7 @@ const INVITATION = {
   day: "الجمعة",
   gregorianDate: "25 ديسمبر 2026",
   hijriDate: "16 رجب 1448 هـ",
-  time: "من ٣:٣٠ إلى ٥:٠٠ مساءً",
+  time: "من 3:30 إلى 5:00 مساءً",
   timeNote: "إن شاء الله",
   venue: "دار مناسبات آل ياسر",
   womenHall: "قاعة الروضة",
@@ -393,6 +393,7 @@ function formatPublishedWishDate(value: string) {
     day: "numeric",
     month: "long",
     year: "numeric",
+    numberingSystem: "latn",
   }).format(date);
 }
 
@@ -493,14 +494,14 @@ function CoupleArtwork({ alt, priority = false }: { alt: string; priority?: bool
       <source
         media="(max-width: 680px) and (orientation: portrait)"
         srcSet={`${basePath}/couple-mobile.webp`}
-        width={1122}
-        height={1402}
+        width={1050}
+        height={700}
       />
       <img
         src={`${basePath}/couple.jpg`}
         alt={alt}
-        width={1280}
-        height={853}
+        width={1536}
+        height={1024}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : undefined}
         decoding="async"
@@ -535,15 +536,15 @@ export default function Home() {
       </noscript>
       <main className={opening || opened ? "invitation" : "invitation is-waiting"}>
         <section className="hero" aria-labelledby="invitation-title">
-          <CoupleArtwork alt="سلسبيل وأحمد في دعوة عقد القران" priority />
+          <CoupleArtwork alt="أحمد وسلسبيل في دعوة عقد القران" priority />
           <div className="hero-tools"><VocalButton /></div>
           <div className="hero-arch">
             <p className="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
             <blockquote>وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا<br />لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</blockquote>
             <p className="poster-lead">بقلوب تغمرها الفرح نتشرف بدعوتكم لحضور عقد قران</p>
-            <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}><span>{INVITATION.bride}</span><span className="ampersand">&amp;</span><span>{INVITATION.groom}</span></h1>
+            <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}><span>{INVITATION.groom}</span><span className="ampersand">&amp;</span><span>{INVITATION.bride}</span></h1>
             <div className="poster-date">
-              <p>من ٣:٣٠<br />إلى ٥ مساءً</p>
+              <p>من 3:30<br />إلى 5 مساءً</p>
               <div className="poster-num">
                 <span>ديسمبر</span>
                 <strong><time dateTime="2026-12-25">25</time></strong>
@@ -598,7 +599,7 @@ export default function Home() {
 
         <section className="closing-section" aria-labelledby="closing-title">
           <div className="closing-card">
-            <span className="closing-monogram">س <span className="ampersand">&amp;</span> أ</span>
+            <span className="closing-monogram">أ <span className="ampersand">&amp;</span> س</span>
             <p>بارك الله لكما وبارك عليكما</p>
             <h2 id="closing-title">وجمع بينكما في خير</h2>
             <p className="closing-mark">ننتظركم بكل الحب</p>
@@ -607,7 +608,7 @@ export default function Home() {
         </section>
         <footer>
           <div className="footer-line">
-            <span className="footer-names">{INVITATION.bride} <span className="ampersand">&amp;</span> {INVITATION.groom}</span>
+            <span className="footer-names">{INVITATION.groom} <span className="ampersand">&amp;</span> {INVITATION.bride}</span>
             <span className="footer-flower">✦</span>
             <time dateTime="2026-12-25">{INVITATION.gregorianDate}</time>
           </div>

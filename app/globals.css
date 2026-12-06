@@ -26,7 +26,11 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  font-variant-numeric: lining-nums;
+  font-feature-settings: "locl" 0;
+}
 html:has(.envelope-stage) { overflow: hidden; }
 body {
   margin: 0;
@@ -295,15 +299,10 @@ svg { width: 1.25em; height: 1.25em; }
     padding-bottom: clamp(18px, 5vw, 30px);
     background: linear-gradient(var(--cream) 55%, var(--paper));
   }
-  .hero .couple-artwork img {
-    aspect-ratio: 1;
-    object-fit: cover;
-    object-position: center 55%;
-  }
   .hero-arch {
     position: relative;
     width: min(28rem, calc(100% - 28px));
-    margin: clamp(-48px, -9vw, -26px) auto 0;
+    margin: clamp(12px, 3vw, 18px) auto 0;
     gap: 5px;
     padding: 16px clamp(12px, 4vw, 22px) 18px;
     border: 1px solid var(--line);

@@ -42,7 +42,7 @@
     "wrangler": "4.92.0"
   },
   "type": "module",
-  "displayName": "دعوة عقد قران سلسبيل وأحمد",
+  "displayName": "دعوة عقد قران أحمد وسلسبيل",
   "description": "A clean full-stack starter running on\r [vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and\r Drizzle support.",
   "main": "index.js",
   "directories": {
