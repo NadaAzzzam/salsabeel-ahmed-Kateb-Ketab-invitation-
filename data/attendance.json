@@ -1,0 +1,20 @@
+[
+  {
+    "id": "5df1eed7-0631-4b96-abc2-e395f74e9082",
+    "status": "attending",
+    "guestName": "ZX",
+    "updatedAt": "2026-12-06T13:24:49.723Z"
+  },
+  {
+    "id": "cfd61c12-d7e9-41cf-8570-bdcc0d99bb64",
+    "status": "attending",
+    "guestName": "سارة",
+    "updatedAt": "2026-12-06T13:42:27.584Z"
+  },
+  {
+    "id": "87caac39-ab63-4b61-ab90-207223a3722e",
+    "status": "declined",
+    "guestName": "كريم",
+    "updatedAt": "2026-12-06T13:43:26.114Z"
+  }
+]
