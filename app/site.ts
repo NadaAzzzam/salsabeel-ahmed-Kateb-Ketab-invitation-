@@ -46,21 +46,20 @@ export const searchKeywords = [
 
 export const mapsUrl = "https://maps.app.goo.gl/1co1gwFzgVBiWjMZA?g_st=iw";
 
-export const shareImage = {
-  url: `${basePath}/og.jpg`,
-  width: 935,
-  height: 1024,
-  alt: "دعوة عقد قران أحمد وسلسبيل — 25 ديسمبر 2026",
-  type: "image/jpeg" as const,
-};
-
 export function absoluteUrl(pathname = "/") {
   const path = pathname.startsWith("/") ? pathname : `/${pathname}`;
   return `${siteOrigin}${basePath}${path}`;
 }
 
+export const shareImage = {
+  url: absoluteUrl("/couple.jpg"),
+  width: 1536,
+  height: 1024,
+  alt: "أحمد وسلسبيل في الحديقة وبجوارهما حصان أبيض وآخر أسود",
+  type: "image/jpeg" as const,
+};
+
 const pageUrl = absoluteUrl("/");
-const shareImageUrl = absoluteUrl("/og.jpg");
 const coupleNames = `${invitation.groom} و${invitation.bride}`;
 
 export const invitationJsonLd = {
@@ -90,8 +89,8 @@ export const invitationJsonLd = {
     {
       "@type": "ImageObject",
       "@id": `${pageUrl}#share-image`,
-      url: shareImageUrl,
-      contentUrl: shareImageUrl,
+      url: shareImage.url,
+      contentUrl: shareImage.url,
       width: shareImage.width,
       height: shareImage.height,
       caption: shareImage.alt,
@@ -107,7 +106,7 @@ export const invitationJsonLd = {
       eventStatus: "https://schema.org/EventScheduled",
       inLanguage: "ar-EG",
       isAccessibleForFree: true,
-      image: [shareImageUrl, absoluteUrl("/couple.jpg")],
+      image: [shareImage.url],
       url: pageUrl,
       keywords: searchKeywords.join(", "),
       location: {
