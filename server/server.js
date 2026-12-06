@@ -133,10 +133,19 @@ async function writeEntries(file, entries) {
   await rename(temporary, file);
 }
 
+const anonymousGuestName = "\u0636\u064a\u0641 \u0645\u062d\u0628";
+const misreadAnonymousGuestName = "\u00d8\u00b6\u00d9\u008a\u00d9\u0081 \u00d9\u0085\u00d8\u00ad\u00d8\u00a8";
+
+function guestNameFrom(value) {
+  const name = String(value || "").trim().slice(0, 60);
+  if (!name || name === misreadAnonymousGuestName) return anonymousGuestName;
+  return name;
+}
+
 function publicWish(wish) {
   return {
     id: wish.id,
-    guestName: wish.guestName,
+    guestName: guestNameFrom(wish.guestName),
     message: wish.message,
     createdAt: wish.createdAt,
   };
@@ -354,7 +363,7 @@ const server = createServer(async (req, res) => {
     try {
       const raw = await readBody(req);
       const payload = raw ? JSON.parse(raw) : {};
-      const guestName = String(payload.guestName || "").trim().slice(0, 60) || "ضيف محب";
+      const guestName = guestNameFrom(payload.guestName);
       const message = String(payload.message || "").trim();
 
       if (payload.website) {
