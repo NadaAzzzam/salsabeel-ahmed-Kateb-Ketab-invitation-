@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { basePath, invitationJsonLd, mapsUrl } from "./site";
+import { basePath, invitationJsonLd, mapsUrl, shareImage } from "./site";
 import { listPublishedWishes, saveAttendance, saveWish, type AttendanceStatus, type GuestWish } from "./wishes-client";
 
 const INVITATION = {
@@ -16,7 +16,7 @@ const INVITATION = {
   venue: "دار مناسبات آل ياسر",
   womenHall: "قاعة الروضة",
   menHall: "قاعة الفردوس",
-  hallNote: "القاعتان في المبنى نفسه، السيدات في الدور الأرضي والرجال في الدور العلوي",
+  hallNote: "القاعتان في المبنى نفسه. السيدات في الدور الأرضي والرجال في الدور العلوي.",
   area: "شارع الجزيرة، التسعين الجنوبي، القاهرة الجديدة",
   coordinates: [30.0061307, 31.4861263] as [number, number],
   mapSearchUrl: mapsUrl,
@@ -583,7 +583,7 @@ export default function Home() {
       </noscript>
       <main className={opening || opened ? "invitation" : "invitation is-waiting"}>
         <section className="hero" aria-labelledby="invitation-title">
-          <CoupleArtwork alt="أحمد وسلسبيل في دعوة عقد القران" priority />
+          <CoupleArtwork alt={shareImage.alt} priority />
           <div className="hero-tools"><VocalButton /></div>
           <div className="hero-arch">
             <p className="bismillah">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيمِ</p>
@@ -591,7 +591,7 @@ export default function Home() {
             <p className="poster-lead">بقلوب تغمرها الفرح نتشرف بدعوتكم لحضور عقد قران</p>
             <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}><span>{INVITATION.groom}</span><span className="ampersand">&amp;</span><span>{INVITATION.bride}</span></h1>
             <div className="poster-date">
-              <p>من 3:30<br />إلى 5 مساءً</p>
+              <p>من 3:30<br />إلى 5:00 مساءً</p>
               <div className="poster-num">
                 <span>ديسمبر</span>
                 <strong><time dateTime="2026-12-25">25</time></strong>
