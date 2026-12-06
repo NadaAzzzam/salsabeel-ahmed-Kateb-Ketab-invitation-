@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { expiredSession, listAttendance, type AttendanceReply, type AttendanceStatus } from "../wishes-client";
+import { clearAttendance, expiredSession, listAttendance, type AttendanceReply, type AttendanceStatus } from "../wishes-client";
 
 const categories: { status: AttendanceStatus; label: string }[] = [
   { status: "attending", label: "سيحضرون" },
@@ -19,6 +19,7 @@ type AttendancePanelProps = {
 export default function AttendancePanel({ token, onLogout, onSessionExpired, formatDate }: AttendancePanelProps) {
   const [requestCount, setRequestCount] = useState(0);
   const [result, setResult] = useState<{ replies: AttendanceReply[]; error?: string } | null>(null);
+  const [clearing, setClearing] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +44,25 @@ export default function AttendancePanel({ token, onLogout, onSessionExpired, for
     setRequestCount((current) => current + 1);
   }
 
+  async function clearReplies() {
+    if (!result || result.replies.length === 0 || clearing) return;
+    if (!window.confirm("مسح كل ردود الحضور؟ ستعود الأعداد إلى صفر.")) return;
+
+    setClearing(true);
+    try {
+      await clearAttendance(token);
+      setResult({ replies: [] });
+    } catch (error) {
+      if (error instanceof Error && error.message === expiredSession) {
+        onSessionExpired(expiredSession);
+        return;
+      }
+      setResult({ replies: result.replies, error: "تعذر مسح ردود الحضور. جرّبوا مرة أخرى." });
+    } finally {
+      setClearing(false);
+    }
+  }
+
   const groups = categories.map((category) => ({
     ...category,
     replies: result?.replies.filter((reply) => reply.status === category.status) ?? [],
@@ -53,7 +73,14 @@ export default function AttendancePanel({ token, onLogout, onSessionExpired, for
       <div className="messages-toolbar">
         <p role="status">{result ? "ردود الحضور" : "جاري تحميل ردود الحضور..."}</p>
         <div>
-          <button type="button" onClick={refresh} disabled={!result}>تحديث</button>
+          <button
+            type="button"
+            onClick={() => void clearReplies()}
+            disabled={!result || Boolean(result.error) || result.replies.length === 0 || clearing}
+          >
+            {clearing ? "جاري المسح..." : "مسح الكل"}
+          </button>
+          <button type="button" onClick={refresh} disabled={!result || clearing}>تحديث</button>
           <button type="button" onClick={onLogout}>خروج</button>
         </div>
       </div>

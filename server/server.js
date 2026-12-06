@@ -4,8 +4,8 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const port = Number(process.env.PORT || 3000);
-const dataFile = process.env.WISHES_DATA_FILE || path.join(process.cwd(), "data", "wishes.json");
-const attendanceFile = path.join(path.dirname(dataFile), "attendance.json");
+const dataFile = process.env.WISHES_DATA_FILE || path.join(process.cwd(), "data", "wishes.store");
+const attendanceFile = path.join(path.dirname(dataFile), "attendance.store");
 const attendanceStatuses = new Set(["attending", "declined", "maybe"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const adminUser = process.env.ADMIN_USER || "test";
@@ -116,13 +116,23 @@ function verifyToken(header) {
   }
 }
 
+async function readSavedEntries(file) {
+  const parsed = JSON.parse(await readFile(file, "utf8"));
+  return Array.isArray(parsed) ? parsed : [];
+}
+
 async function readEntries(file) {
   try {
-    const parsed = JSON.parse(await readFile(file, "utf8"));
-    return Array.isArray(parsed) ? parsed : [];
+    return await readSavedEntries(file);
   } catch (error) {
-    if (error && error.code === "ENOENT") return [];
-    throw error;
+    if (!(error && error.code === "ENOENT")) throw error;
+    if (!file.endsWith(".store")) return [];
+    try {
+      return await readSavedEntries(`${file.slice(0, -".store".length)}.json`);
+    } catch (legacyError) {
+      if (legacyError && legacyError.code === "ENOENT") return [];
+      throw legacyError;
+    }
   }
 }
 
@@ -234,6 +244,23 @@ const server = createServer(async (req, res) => {
       send(res, 201, { saved: true }, origin);
     } catch {
       send(res, 500, { error: "تعذر إرسال ردّكم. جرّبوا مرة أخرى." }, origin);
+    }
+    return;
+  }
+
+  if (req.method === "DELETE" && url.pathname === "/api/wishes/attendance") {
+    if (!verifyToken(req.headers.authorization)) {
+      send(res, 401, { error: "انتهت الجلسة. سجّلوا الدخول مرة أخرى." }, origin);
+      return;
+    }
+
+    try {
+      await enqueue(async () => {
+        await writeEntries(attendanceFile, []);
+      });
+      send(res, 200, { cleared: true }, origin);
+    } catch {
+      send(res, 500, { error: "تعذر مسح ردود الحضور." }, origin);
     }
     return;
   }

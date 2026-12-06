@@ -136,6 +136,25 @@ export async function saveAttendance(reply: Pick<AttendanceReply, "id" | "guestN
   }
 }
 
+export async function clearAttendance(token: string) {
+  let response: Response;
+  try {
+    response = await fetch(attendanceEndpoint, {
+      method: "DELETE",
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch {
+    throw new Error("تعذر مسح ردود الحضور.");
+  }
+
+  if (response.status === 401) {
+    signOut();
+    throw new Error(expiredSession);
+  }
+  if (!response.ok) throw new Error(await readError(response, "تعذر مسح ردود الحضور."));
+}
+
 export async function listAttendance(token: string, signal: AbortSignal) {
   const response = await fetch(attendanceEndpoint, {
     cache: "no-store",
