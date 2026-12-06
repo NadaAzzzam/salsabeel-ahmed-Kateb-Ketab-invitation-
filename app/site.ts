@@ -49,12 +49,14 @@ export function absoluteUrl(pathname = "/") {
   return `${siteOrigin}${basePath}${path}`;
 }
 
-// Bump this when public/couple.jpg is replaced. WhatsApp caches the preview by this address.
+// Browsers cache the on-page photo by this address. The link preview uses a separate file:
+// WhatsApp stores the preview against the page address, and also keeps image bytes for a path,
+// so a query string on couple.jpg does not replace a preview it already saved.
 const couplePhotoVersion = "2";
 export const couplePhotoPath = `/couple.jpg?v=${couplePhotoVersion}`;
 
 export const shareImage = {
-  url: absoluteUrl(couplePhotoPath),
+  url: absoluteUrl("/couple-share.jpg"),
   width: 1536,
   height: 1024,
   alt: "أحمد وسلسبيل في دعوة عقد القران",
