@@ -1,0 +1,90 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { expiredSession, listAttendance, type AttendanceReply, type AttendanceStatus } from "../wishes-client";
+
+const categories: { status: AttendanceStatus; label: string }[] = [
+  { status: "attending", label: "سيحضرون" },
+  { status: "declined", label: "لن يحضروا" },
+  { status: "maybe", label: "ربما يحضرون" },
+];
+
+type AttendancePanelProps = {
+  token: string;
+  onLogout: () => void;
+  onSessionExpired: (message: string) => void;
+  formatDate: (value: string) => string;
+};
+
+export default function AttendancePanel({ token, onLogout, onSessionExpired, formatDate }: AttendancePanelProps) {
+  const [requestCount, setRequestCount] = useState(0);
+  const [result, setResult] = useState<{ replies: AttendanceReply[]; error?: string } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void listAttendance(token, controller.signal).then(
+      (replies) => {
+        if (!controller.signal.aborted) setResult({ replies });
+      },
+      (error: unknown) => {
+        if (controller.signal.aborted) return;
+        if (error instanceof Error && error.message === expiredSession) {
+          onSessionExpired(expiredSession);
+          return;
+        }
+        setResult({ replies: [], error: "تعذر تحميل ردود الحضور. جرّبوا التحديث." });
+      },
+    );
+    return () => controller.abort();
+  }, [token, requestCount, onSessionExpired]);
+
+  function refresh() {
+    setResult(null);
+    setRequestCount((current) => current + 1);
+  }
+
+  const groups = categories.map((category) => ({
+    ...category,
+    replies: result?.replies.filter((reply) => reply.status === category.status) ?? [],
+  }));
+
+  return (
+    <>
+      <div className="messages-toolbar">
+        <p role="status">{result ? "ردود الحضور" : "جاري تحميل ردود الحضور..."}</p>
+        <div>
+          <button type="button" onClick={refresh} disabled={!result}>تحديث</button>
+          <button type="button" onClick={onLogout}>خروج</button>
+        </div>
+      </div>
+
+      {result?.error ? <p className="form-error attendance-list-error" role="alert">{result.error}</p> : null}
+      {result && !result.error ? (
+        <>
+          <dl className="attendance-totals">
+            {groups.map(({ status, label, replies }) => (
+              <div key={status}>
+                <dt>{label}</dt>
+                <dd>{replies.length}</dd>
+              </div>
+            ))}
+          </dl>
+          {result.replies.length === 0 ? <p className="messages-empty">لم يصل أي رد على الحضور بعد.</p> : null}
+          {groups.filter(({ replies }) => replies.length > 0).map(({ status, label, replies }) => (
+            <section className="attendance-group" key={status} aria-labelledby={`${status}-title`}>
+              <h2 id={`${status}-title`}>{label}</h2>
+              <ul className="wish-list">
+                {replies.map(({ id, guestName, updatedAt }) => (
+                  <li className="wish-item attendance-reply" key={id}>
+                    <strong><bdi>{guestName || "ضيف بدون اسم"}</bdi></strong>
+                    <time dateTime={updatedAt}>{formatDate(updatedAt)}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </>
+      ) : null}
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useState } from "react";
+import AttendancePanel from "./attendance-panel";
 import {
   deleteWish,
   listWishes,
@@ -12,6 +13,11 @@ import {
 } from "../wishes-client";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const boardTabs = [
+  { id: "wishes", label: "الرسائل" },
+  { id: "attendance", label: "الحضور" },
+] as const;
+type BoardTab = (typeof boardTabs)[number]["id"];
 
 function formatWishDate(value: string) {
   const date = new Date(value);
@@ -23,6 +29,7 @@ function formatWishDate(value: string) {
     hour: "numeric",
     minute: "2-digit",
     numberingSystem: "latn",
+    timeZone: "Africa/Cairo",
   }).format(date);
 }
 
@@ -39,12 +46,14 @@ export default function MessagesPage() {
   const [deletingId, setDeletingId] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [updatingPublication, setUpdatingPublication] = useState(false);
+  const [activeTab, setActiveTab] = useState<BoardTab>("wishes");
 
   const showLogin = useCallback((message = "") => {
     signOut();
     setSessionToken(null);
     setWishes([]);
     setSelectedIds([]);
+    setActiveTab("wishes");
     setPhase("login");
     setLoginError(message);
   }, []);
@@ -111,6 +120,21 @@ export default function MessagesPage() {
     showLogin();
   };
 
+  const handleTabKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    let nextTab: BoardTab;
+    switch (event.key) {
+      case "Home": nextTab = "wishes"; break;
+      case "End": nextTab = "attendance"; break;
+      case "ArrowRight":
+      case "ArrowLeft": nextTab = activeTab === "wishes" ? "attendance" : "wishes"; break;
+      default: return;
+    }
+
+    event.preventDefault();
+    setActiveTab(nextTab);
+    event.currentTarget.querySelector<HTMLButtonElement>(`#${nextTab}-tab`)?.focus();
+  };
+
   const removeWish = async (id: string) => {
     if (!sessionToken || !window.confirm("حذف هذه الرسالة؟")) return;
     setDeletingId(id);
@@ -170,7 +194,7 @@ export default function MessagesPage() {
       <section className="messages-card" aria-labelledby="messages-title">
         <p className="eyebrow">صفحة خاصة</p>
         <h1 id="messages-title">رسائل الضيوف</h1>
-        <p className="messages-intro">هنا تصل كلمات من كتبوا لكم في الدعوة.</p>
+        <p className="messages-intro">تابعوا رسائل الضيوف وردودهم على الحضور.</p>
 
         {phase === "checking" ? <p className="messages-status">جاري التحميل...</p> : null}
 
@@ -204,79 +228,102 @@ export default function MessagesPage() {
           </form>
         ) : null}
 
-        {phase === "ready" ? (
-          <div className="messages-board">
-            <div className="messages-toolbar">
-              <p>{loadingWishes ? "جاري تحميل الرسائل..." : `${wishes.length} رسالة`}</p>
-              <div>
-                <button type="button" onClick={() => sessionToken && void loadWishes(sessionToken)} disabled={loadingWishes}>
-                  تحديث
+        {phase === "ready" && sessionToken ? (
+          <>
+            <div className="messages-tabs" role="tablist" aria-label="الرسائل والحضور" onKeyDown={handleTabKeys}>
+              {boardTabs.map(({ id, label }) => (
+                <button
+                  key={id}
+                  id={`${id}-tab`}
+                  type="button"
+                  role="tab"
+                  tabIndex={activeTab === id ? 0 : -1}
+                  aria-selected={activeTab === id}
+                  aria-controls={`${id}-panel`}
+                  onClick={() => setActiveTab(id)}
+                >
+                  {label}
                 </button>
-                <button type="button" onClick={logout}>خروج</button>
-              </div>
+              ))}
             </div>
-            {wishes.length > 0 ? (
-              <div className="publication-toolbar" aria-label="أدوات نشر الرسائل">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.length === wishes.length}
-                    onChange={toggleAllWishes}
-                  />
-                  <span>{selectedIds.length > 0 ? `${selectedIds.length} محدد` : "تحديد الكل"}</span>
-                </label>
+            <div className="messages-board" id="wishes-panel" role="tabpanel" aria-labelledby="wishes-tab" hidden={activeTab !== "wishes"}>
+              <div className="messages-toolbar">
+                <p>{loadingWishes ? "جاري تحميل الرسائل..." : `${wishes.length} رسالة`}</p>
                 <div>
-                  <button
-                    type="button"
-                    className="publish-button"
-                    onClick={() => void updatePublication(true)}
-                    disabled={selectedIds.length === 0 || updatingPublication}
-                  >
-                    نشر المحدد
+                  <button type="button" onClick={() => sessionToken && void loadWishes(sessionToken)} disabled={loadingWishes}>
+                    تحديث
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => void updatePublication(false)}
-                    disabled={selectedIds.length === 0 || updatingPublication}
-                  >
-                    إخفاء المحدد
-                  </button>
+                  <button type="button" onClick={logout}>خروج</button>
                 </div>
               </div>
-            ) : null}
-            {listError ? <p className="form-error" role="alert">{listError}</p> : null}
-            {!loadingWishes && wishes.length === 0 ? (
-              <p className="messages-empty">لم تصل أي رسالة بعد.</p>
-            ) : (
-              <ul className="wish-list">
-                {wishes.map((wish) => (
-                  <li className="wish-item" key={wish.id}>
-                    <header>
-                      <label className="wish-selector">
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.includes(wish.id)}
-                          onChange={() => toggleWish(wish.id)}
-                          aria-label={`تحديد رسالة ${wish.guestName}`}
-                        />
-                        <strong>{wish.guestName}</strong>
-                      </label>
-                      <time dateTime={wish.createdAt}>{formatWishDate(wish.createdAt)}</time>
-                    </header>
-                    <p>{wish.message}</p>
-                    <div className="wish-item-footer">
-                      <span className={`publication-status ${wish.published ? "is-published" : ""}`}>
-                        {wish.published ? "منشورة في الدعوة" : "غير منشورة"}
-                      </span>
-                      <button type="button" onClick={() => void removeWish(wish.id)} disabled={deletingId === wish.id}>
-                        {deletingId === wish.id ? "جاري الحذف..." : "حذف"}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              {wishes.length > 0 ? (
+                <div className="publication-toolbar" aria-label="أدوات نشر الرسائل">
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.length === wishes.length}
+                      onChange={toggleAllWishes}
+                    />
+                    <span>{selectedIds.length > 0 ? `${selectedIds.length} محدد` : "تحديد الكل"}</span>
+                  </label>
+                  <div>
+                    <button
+                      type="button"
+                      className="publish-button"
+                      onClick={() => void updatePublication(true)}
+                      disabled={selectedIds.length === 0 || updatingPublication}
+                    >
+                      نشر المحدد
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void updatePublication(false)}
+                      disabled={selectedIds.length === 0 || updatingPublication}
+                    >
+                      إخفاء المحدد
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {listError ? <p className="form-error" role="alert">{listError}</p> : null}
+              {!loadingWishes && wishes.length === 0 ? (
+                <p className="messages-empty">لم تصل أي رسالة بعد.</p>
+              ) : (
+                <ul className="wish-list">
+                  {wishes.map((wish) => (
+                    <li className="wish-item" key={wish.id}>
+                      <header>
+                        <label className="wish-selector">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(wish.id)}
+                            onChange={() => toggleWish(wish.id)}
+                            aria-label={`تحديد رسالة ${wish.guestName}`}
+                          />
+                          <strong>{wish.guestName}</strong>
+                        </label>
+                        <time dateTime={wish.createdAt}>{formatWishDate(wish.createdAt)}</time>
+                      </header>
+                      <p>{wish.message}</p>
+                      <div className="wish-item-footer">
+                        <span className={`publication-status ${wish.published ? "is-published" : ""}`}>
+                          {wish.published ? "منشورة في الدعوة" : "غير منشورة"}
+                        </span>
+                        <button type="button" onClick={() => void removeWish(wish.id)} disabled={deletingId === wish.id}>
+                          {deletingId === wish.id ? "جاري الحذف..." : "حذف"}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <div id="attendance-panel" role="tabpanel" aria-labelledby="attendance-tab" hidden={activeTab !== "attendance"}>
+              {activeTab === "attendance" ? (
+                <AttendancePanel token={sessionToken} onLogout={logout} onSessionExpired={showLogin} formatDate={formatWishDate} />
+              ) : null}
+            </div>
+          </>
         ) : null}
 
         <a className="messages-back" href={`${basePath}/`}>العودة إلى الدعوة</a>

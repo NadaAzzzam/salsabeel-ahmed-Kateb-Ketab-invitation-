@@ -6,12 +6,24 @@ export type GuestWish = {
   published: boolean;
 };
 
-const wishesEndpoint =
+export type AttendanceStatus = "attending" | "declined" | "maybe";
+
+export type AttendanceReply = {
+  id: string;
+  guestName: string | null;
+  status: AttendanceStatus;
+  updatedAt: string;
+};
+
+const wishesEndpoint = (
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
-const publishedWishesEndpoint = `${wishesEndpoint.replace(/\/$/, "")}/published`;
+  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes"
+).replace(/\/$/, "");
+const publishedWishesEndpoint = `${wishesEndpoint}/published`;
+const attendanceEndpoint = `${wishesEndpoint}/attendance`;
 const sessionName = "salsabeel-wishes-session";
 const wrongLogin = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+export const expiredSession = "انتهت الجلسة. سجّلوا الدخول مرة أخرى.";
 
 async function readError(response: Response, fallback: string) {
   try {
@@ -100,6 +112,43 @@ export async function listPublishedWishes() {
 
   const body = (await response.json()) as { wishes?: GuestWish[] };
   return Array.isArray(body.wishes) ? body.wishes : [];
+}
+
+export async function saveWish(guestName: string, message: string, requestId?: string) {
+  const response = await fetch(wishesEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ guestName, message, requestId }),
+  });
+
+  if (!response.ok) throw new Error(await readError(response, "تعذر إرسال الرسالة."));
+}
+
+export async function saveAttendance(reply: Pick<AttendanceReply, "id" | "guestName" | "status">) {
+  const response = await fetch(attendanceEndpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(reply),
+  });
+
+  if (!response.ok) {
+    throw new Error(await readError(response, "تعذر إرسال ردّكم. جرّبوا مرة أخرى."));
+  }
+}
+
+export async function listAttendance(token: string, signal: AbortSignal) {
+  const response = await fetch(attendanceEndpoint, {
+    cache: "no-store",
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+
+  if (response.status === 401) throw new Error(expiredSession);
+  if (!response.ok) throw new Error("تعذر تحميل ردود الحضور.");
+
+  const body = (await response.json()) as { replies?: AttendanceReply[] };
+  if (!Array.isArray(body.replies)) throw new Error("تعذر تحميل ردود الحضور.");
+  return body.replies;
 }
 
 export async function setWishesPublished(token: string, ids: string[], published: boolean) {

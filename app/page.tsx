@@ -2,7 +2,7 @@
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { basePath, invitationJsonLd, mapsUrl } from "./site";
-import { listPublishedWishes, type GuestWish } from "./wishes-client";
+import { listPublishedWishes, saveAttendance, saveWish, type AttendanceStatus, type GuestWish } from "./wishes-client";
 
 const INVITATION = {
   groom: "أحمد",
@@ -23,9 +23,6 @@ const INVITATION = {
 };
 
 const VOCAL_TRACK_ID = "qxjRGJezZkQ";
-const wishesEndpoint =
-  process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes";
 
 type RemainingTime = {
   days: number;
@@ -303,64 +300,97 @@ function VenueMap() {
   return <div ref={mapElement} className="map-canvas" aria-label="خريطة مكان عقد القران" />;
 }
 
+const attendanceChoices: { status: AttendanceStatus; label: string }[] = [
+  { status: "attending", label: "سأحضر" },
+  { status: "declined", label: "لن أحضر" },
+  { status: "maybe", label: "ربما" },
+];
+
 function WishForm() {
+  const replyId = useRef("");
+  const wishRequestId = useRef<string | undefined>(undefined);
   const [guestName, setGuestName] = useState("");
   const [message, setMessage] = useState("");
+  const [attendance, setAttendance] = useState<AttendanceStatus | "">("");
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [feedback, setFeedback] = useState("");
 
-  const submitWish = async (event: FormEvent<HTMLFormElement>) => {
+  async function sendAttendance(choice: AttendanceStatus, name: string) {
+    if (!replyId.current) {
+      replyId.current = crypto.randomUUID();
+      try {
+        const storageKey = "salsabeel-attendance-id";
+        const storedId = localStorage.getItem(storageKey);
+        if (storedId) replyId.current = storedId;
+        else localStorage.setItem(storageKey, replyId.current);
+      } catch {
+        // The current page can retry the reply when browser storage is unavailable.
+      }
+    }
+    await saveAttendance({ id: replyId.current, guestName: name || null, status: choice });
+  }
+
+  async function submitWish(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "sending") return;
+
+    const text = message.trim();
+    const name = guestName.trim();
+    if (!text && !attendance) {
+      setFeedback("اكتبوا رسالة أو اختاروا ردّ الحضور.");
+      setStatus("error");
+      return;
+    }
+    if (text && (text.length < 2 || text.length > 500)) {
+      setFeedback("اكتبوا رسالة من حرفين إلى 500 حرف.");
+      setStatus("error");
+      return;
+    }
+
     setStatus("sending");
-    setErrorMessage("");
-    const form = new FormData(event.currentTarget);
-    const trimmedMessage = message.trim();
+    const website = new FormData(event.currentTarget).get("website");
+    if (text && !website) wishRequestId.current ??= globalThis.crypto?.randomUUID?.();
+    const [wishResult, attendanceResult] = await Promise.allSettled([
+      text && !website ? saveWish(name, text, wishRequestId.current) : undefined,
+      attendance && !website ? sendAttendance(attendance, name) : undefined,
+    ]);
 
-    if (form.get("website")) {
-      setGuestName("");
+    const sentWish = Boolean(text) && wishResult.status === "fulfilled";
+    const sentAttendance = Boolean(attendance) && attendanceResult.status === "fulfilled";
+    if (sentWish) {
       setMessage("");
-      setStatus("success");
-      return;
+      wishRequestId.current = undefined;
     }
-    if (trimmedMessage.length < 2 || trimmedMessage.length > 500) {
-      setErrorMessage("اكتبي رسالة من حرفين إلى 500 حرف.");
+
+    if (wishResult.status === "rejected" || attendanceResult.status === "rejected") {
+      if (sentAttendance) {
+        setAttendance("");
+        setFeedback("وصلنا ردّ الحضور. تعذر إرسال الرسالة، جرّبوا مرة أخرى.");
+      } else if (sentWish) {
+        setFeedback("وصلتنا رسالتكم. تعذر إرسال ردّ الحضور، جرّبوا مرة أخرى.");
+      } else if (text && attendance) {
+        setFeedback("تعذر إرسال الرسالة وردّ الحضور. جرّبوا مرة أخرى.");
+      } else {
+        setFeedback(text ? "تعذر إرسال الرسالة. جرّبوا مرة أخرى." : "تعذر إرسال ردّ الحضور. جرّبوا مرة أخرى.");
+      }
       setStatus("error");
       return;
     }
 
-    try {
-      const response = await fetch(wishesEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          guestName: guestName.trim().slice(0, 60) || "ضيف محب",
-          message: trimmedMessage,
-          website: form.get("website"),
-        }),
-      });
-      const result = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(result.error || "تعذر إرسال الرسالة.");
-      setGuestName("");
-      setMessage("");
-      setStatus("success");
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      setErrorMessage(
-        message.startsWith("تعذر") || message.startsWith("اكتبي")
-          ? message
-          : "تعذر إرسال الرسالة.",
-      );
-      setStatus("error");
-    }
-  };
+    if (!sentAttendance) setGuestName("");
+    setFeedback(sentAttendance ? (sentWish ? "وصلتنا رسالتكم وردّ الحضور" : "وصلنا ردّ الحضور") : "وصلتنا رسالتكم");
+    setStatus("success");
+  }
 
   if (status === "success") {
     return (
-      <div className="wish-success" role="status">
+      <div className="wish-success" id="attendance" role="status">
         <span><Icon name="heart" /></span>
-        <p className="eyebrow">وصلتنا رسالتكم</p>
+        <p className="eyebrow">{feedback}</p>
         <h3>شكرًا لأنكم شاركتمونا الفرحة</h3>
-        <button type="button" onClick={() => setStatus("idle")}>اكتبوا رسالة أخرى</button>
+        <button type="button" onClick={() => setStatus("idle")}>
+          {attendance ? "العودة إلى النموذج" : "اكتبوا رسالة أخرى"}
+        </button>
       </div>
     );
   }
@@ -369,17 +399,34 @@ function WishForm() {
     <form className="wish-form" onSubmit={submitWish}>
       <div className="field-group">
         <label htmlFor="guest-name">الاسم</label>
-        <input id="guest-name" value={guestName} onChange={(event) => setGuestName(event.target.value)} maxLength={60} placeholder="اكتبوا اسمكم (اختياري)" autoComplete="name" />
+        <input id="guest-name" value={guestName} onChange={(event) => {
+          wishRequestId.current = undefined;
+          setGuestName(event.target.value);
+        }} maxLength={60} placeholder="اكتبوا اسمكم" autoComplete="name" dir="auto" disabled={status === "sending"} />
       </div>
       <div className="field-group">
         <label htmlFor="wish-message">رسالتكم لنا</label>
-        <textarea id="wish-message" value={message} onChange={(event) => setMessage(event.target.value)} minLength={2} maxLength={500} rows={5} placeholder="دعوة من القلب، نصيحة لبداية العمر، أو كلمة نحتفظ بها..." required />
+        <textarea id="wish-message" value={message} onChange={(event) => {
+          wishRequestId.current = undefined;
+          setMessage(event.target.value);
+        }} maxLength={500} rows={5} placeholder="دعوة من القلب، نصيحة لبداية العمر، أو كلمة نحتفظ بها..." disabled={status === "sending"} />
         <span className="character-count" dir="ltr">{message.length} / 500</span>
       </div>
+      <fieldset id="attendance" className="attendance-options" disabled={status === "sending"}>
+        <legend>هل ستشاركوننا الفرحة؟</legend>
+        <div className="attendance-choices">
+          {attendanceChoices.map(({ status, label }) => (
+            <label className="attendance-option" key={status}>
+              <input className="sr-only" type="radio" name="attendance" value={status} checked={attendance === status} onChange={() => setAttendance(status)} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <label className="honeypot" aria-hidden="true">الموقع الإلكتروني<input name="website" tabIndex={-1} autoComplete="off" /></label>
-      {status === "error" ? <p className="form-error" role="alert">{errorMessage}</p> : null}
+      {status === "error" ? <p className="form-error" role="alert">{feedback}</p> : null}
       <button className="send-wish-button" type="submit" disabled={status === "sending"}>
-        <span>{status === "sending" ? "جاري الإرسال..." : "أرسلوا رسالتكم"}</span><Icon name="heart" />
+        <span>{status === "sending" ? "جاري الإرسال..." : "إرسال"}</span><Icon name="heart" />
       </button>
     </form>
   );
@@ -615,6 +662,7 @@ export default function Home() {
           <nav className="footer-nav" aria-label="أقسام الدعوة">
             <a href="#details">الموعد</a>
             <a href="#place">المكان</a>
+            <a href="#attendance">الحضور</a>
             <a href="#wishes">رسائلكم</a>
           </nav>
           <p className="footer-credit" lang="en" dir="ltr">

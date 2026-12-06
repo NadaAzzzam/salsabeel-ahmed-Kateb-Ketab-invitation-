@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -118,6 +119,66 @@ test("publishes and hides wishes through the wishes API", async () => {
     });
     assert.equal(unpublished.status, 200);
     assert.deepEqual(await (await fetch(`${server.base}/api/wishes/published`)).json(), { wishes: [] });
+  } finally {
+    await server.stop();
+  }
+});
+
+test("saves named and anonymous attendance replies and restricts the list to admins", async () => {
+  const server = await startServer();
+  try {
+    const endpoint = `${server.base}/api/wishes/attendance`;
+    const post = (url, body) => fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const attending = randomUUID();
+    const declined = randomUUID();
+    const maybe = randomUUID();
+
+    const submissions = await Promise.all([
+      post(endpoint, { id: attending, status: "attending", guestName: "  سارة  " }),
+      post(endpoint, { id: declined, status: "declined" }),
+      post(endpoint, { id: maybe, status: "maybe", guestName: "منى" }),
+    ]);
+    assert.deepEqual(submissions.map(({ status }) => status), [201, 201, 201]);
+    assert.equal((await post(endpoint, { id: randomUUID(), status: "invalid" })).status, 400);
+    assert.equal((await fetch(endpoint)).status, 401);
+    assert.equal((await fetch(endpoint, { headers: { Authorization: "Bearer invalid" } })).status, 401);
+
+    const login = await post(`${server.base}/api/wishes/login`, { username: "admin", password: "secret" });
+    const { token } = await login.json();
+    const headers = { Authorization: `Bearer ${token}` };
+    const initial = await fetch(endpoint, { headers });
+    assert.equal(initial.headers.get("cache-control"), "no-store");
+    assert.deepEqual((await initial.json()).replies.map(({ status }) => status).sort(), ["attending", "declined", "maybe"]);
+
+    assert.equal((await post(endpoint, { id: maybe, status: "attending", guestName: " " })).status, 201);
+    assert.equal((await post(endpoint, { id: maybe, status: "attending", guestName: " " })).status, 201);
+
+    const updated = await fetch(endpoint, { headers });
+    const { replies } = await updated.json();
+    assert.equal(replies.length, 3);
+    assert.deepEqual(
+      replies.map(({ id, status, guestName }) => ({ id, status, guestName })).sort((a, b) => a.id.localeCompare(b.id)),
+      [
+        { id: attending, status: "attending", guestName: "سارة" },
+        { id: declined, status: "declined", guestName: null },
+        { id: maybe, status: "attending", guestName: null },
+      ].sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    assert.deepEqual(await (await fetch(`${server.base}/api/wishes`, { headers })).json(), { wishes: [] });
+    assert.deepEqual(await (await fetch(`${server.base}/api/wishes/published`)).json(), { wishes: [] });
+
+    const wishEndpoint = `${server.base}/api/wishes`;
+    const wish = { guestName: "سارة", message: "ألف مبروك", requestId: randomUUID() };
+    const sends = await Promise.all([post(wishEndpoint, wish), post(wishEndpoint, wish)]);
+    assert.deepEqual(sends.map(({ status }) => status), [201, 201]);
+    const { wishes } = await (await fetch(wishEndpoint, { headers })).json();
+    assert.equal(wishes.length, 1);
+    assert.equal(wishes[0].message, wish.message);
+    assert.equal(wishes[0].guestName, replies.find(({ id }) => id === attending).guestName);
   } finally {
     await server.stop();
   }
