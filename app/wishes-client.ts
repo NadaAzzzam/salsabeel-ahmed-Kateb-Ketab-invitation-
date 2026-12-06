@@ -136,6 +136,29 @@ export async function saveAttendance(reply: Pick<AttendanceReply, "id" | "guestN
   }
 }
 
+export async function deleteAttendance(token: string, id: string) {
+  let response: Response;
+  try {
+    response = await fetch(attendanceEndpoint, {
+      method: "DELETE",
+      cache: "no-store",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ id }),
+    });
+  } catch {
+    throw new Error("تعذر حذف ردّ الحضور.");
+  }
+
+  if (response.status === 401) {
+    signOut();
+    throw new Error(expiredSession);
+  }
+  if (!response.ok) throw new Error(await readError(response, "تعذر حذف ردّ الحضور."));
+}
+
 export async function clearAttendance(token: string) {
   let response: Response;
   try {

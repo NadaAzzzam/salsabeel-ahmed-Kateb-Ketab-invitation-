@@ -254,13 +254,38 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    let deletingOne = false;
     try {
-      await enqueue(async () => {
-        await writeEntries(attendanceFile, []);
+      const raw = await readBody(req);
+      if (!raw) {
+        await enqueue(async () => {
+          await writeEntries(attendanceFile, []);
+        });
+        send(res, 200, { cleared: true }, origin);
+        return;
+      }
+
+      deletingOne = true;
+      const payload = JSON.parse(raw);
+      const id = typeof payload.id === "string" ? payload.id : "";
+      if (!uuidPattern.test(id)) {
+        send(res, 400, { error: "تعذر حذف ردّ الحضور." }, origin);
+        return;
+      }
+      const deleted = await enqueue(async () => {
+        const replies = await readEntries(attendanceFile);
+        const remaining = replies.filter((reply) => reply.id !== id);
+        if (remaining.length === replies.length) return false;
+        await writeEntries(attendanceFile, remaining);
+        return true;
       });
-      send(res, 200, { cleared: true }, origin);
+      if (!deleted) {
+        send(res, 404, { error: "تعذر حذف ردّ الحضور." }, origin);
+        return;
+      }
+      send(res, 200, { deleted: true }, origin);
     } catch {
-      send(res, 500, { error: "تعذر مسح ردود الحضور." }, origin);
+      send(res, 500, { error: deletingOne ? "تعذر حذف ردّ الحضور." : "تعذر مسح ردود الحضور." }, origin);
     }
     return;
   }

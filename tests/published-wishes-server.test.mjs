@@ -168,6 +168,34 @@ test("saves named and anonymous attendance replies and restricts the list to adm
         { id: maybe, status: "attending", guestName: null },
       ].sort((a, b) => a.id.localeCompare(b.id)),
     );
+    const removed = await fetch(endpoint, {
+      method: "DELETE",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: declined }),
+    });
+    assert.equal(removed.status, 200);
+    assert.deepEqual(await removed.json(), { deleted: true });
+    const afterDelete = await (await fetch(endpoint, { headers })).json();
+    assert.equal(afterDelete.replies.length, 2);
+    assert.equal(afterDelete.replies.some(({ id }) => id === declined), false);
+
+    assert.equal((await fetch(endpoint, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: attending }),
+    })).status, 401);
+    assert.equal((await fetch(endpoint, {
+      method: "DELETE",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: "not-a-uuid" }),
+    })).status, 400);
+    assert.equal((await fetch(endpoint, {
+      method: "DELETE",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({ id: declined }),
+    })).status, 404);
+    assert.equal((await (await fetch(endpoint, { headers })).json()).replies.length, 2);
+
     assert.deepEqual(await (await fetch(`${server.base}/api/wishes`, { headers })).json(), { wishes: [] });
     assert.deepEqual(await (await fetch(`${server.base}/api/wishes/published`)).json(), { wishes: [] });
 

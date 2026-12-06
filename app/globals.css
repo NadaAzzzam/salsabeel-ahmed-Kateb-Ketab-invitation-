@@ -667,9 +667,11 @@ footer { display: flex; align-items: center; justify-content: center; flex-direc
 .attendance-group { margin-top: 20px; }
 .attendance-group h2 { margin: 0; font-size: 1rem; font-weight: 700; }
 .attendance-group .wish-list { gap: 8px; margin-top: 8px; }
-.attendance-reply { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px; }
+.attendance-reply { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.attendance-reply-person { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
 .attendance-reply strong { overflow-wrap: anywhere; }
 .attendance-reply time { flex-shrink: 0; }
+.attendance-reply button { flex-shrink: 0; }
 .attendance-list-error { margin-top: 12px; }
 
 @media (max-width: 980px) {

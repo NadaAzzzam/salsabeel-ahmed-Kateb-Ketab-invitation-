@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { basePath, invitationJsonLd, mapsUrl, shareImage } from "./site";
+import { basePath, couplePhotoPath, invitationJsonLd, mapsUrl, shareImage } from "./site";
 import { listPublishedWishes, saveAttendance, saveWish, type AttendanceStatus, type GuestWish } from "./wishes-client";
 
 const INVITATION = {
@@ -545,7 +545,7 @@ function CoupleArtwork({ alt, priority = false }: { alt: string; priority?: bool
         height={700}
       />
       <img
-        src={`${basePath}/couple.jpg`}
+        src={`${basePath}${couplePhotoPath}`}
         alt={alt}
         width={1536}
         height={1024}
@@ -618,13 +618,13 @@ export default function Home() {
           <div className="detail-grid">
             <article className="detail-card"><span className="detail-icon"><Icon name="calendar" /></span><p>اليوم والتاريخ</p><h3><time dateTime="2026-12-25">{INVITATION.day}<br />{INVITATION.gregorianDate}</time></h3><span>{INVITATION.hijriDate}</span></article>
             <article className="detail-card featured"><span className="detail-icon"><Icon name="clock" /></span><p>الموعد</p><h3><time dateTime="2026-12-25T15:30:00+02:00">{INVITATION.time}</time></h3><span>{INVITATION.timeNote}</span></article>
-            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3><span>{INVITATION.womenHall} للسيدات، الدور الأرضي<br />{INVITATION.menHall} للرجال، الدور العلوي<br />{INVITATION.area}</span></address></article>
+            <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3></address></article>
           </div>
         </section>
 
         <section className="map-section" id="place" aria-labelledby="map-title">
           <div className="map-copy">
-            <p className="eyebrow">مكان اللقاء</p><h2 id="map-title">خطوتكم إلينا<br />تكمّل فرحتنا</h2>
+            <p className="eyebrow">مكان اللقاء</p><h2 id="map-title">خطواتكم إلينا<br />تكمّل فرحتنا</h2>
             <p className="hall-note">القاعتان في المبنى نفسه.<br />السيدات في الدور الأرضي والرجال في الدور العلوي.</p>
             <address className="venue-line"><Icon name="location" /><p>{INVITATION.venue}<br />{INVITATION.womenHall} للسيدات في الأسفل<br />{INVITATION.menHall} للرجال في الأعلى<br />{INVITATION.area}</p></address>
             <a href={INVITATION.mapSearchUrl} target="_blank" rel="noopener noreferrer" className="directions-button"><span>افتحوا اتجاهات الوصول</span><Icon name="arrow" /></a>
