@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import type { CSSProperties } from "react";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { basePath, invitation, searchKeywords, shareImage, siteOrigin } from "./site";
@@ -94,18 +93,14 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const artwork = {
-    "--lace-doors": `url("${basePath}/lace-doors.jpg")`,
-  } as CSSProperties;
-
   return (
-    <html lang="ar" dir="rtl" style={artwork}>
+    <html lang="ar" dir="rtl">
       <head>
         <link rel="mask-icon" href={`${basePath}/safari-pinned-tab.svg`} color="#b84370" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Tajawal:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
       </head>

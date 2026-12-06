@@ -459,6 +459,34 @@ function PublishedWishes() {
   );
 }
 
+function GlassDoor({ side, onOpened }: { side: "left" | "right"; onOpened?: () => void }) {
+  return (
+    <span
+      className={`glass-door glass-door-${side}`}
+      aria-hidden="true"
+      onTransitionEnd={(event) => {
+        if (event.target === event.currentTarget && event.propertyName === "transform") onOpened?.();
+      }}
+    >
+      <picture className="glass-artwork">
+        <source
+          media="(min-aspect-ratio: 1/1)"
+          srcSet={`${basePath}/stained-glass-opening-desktop.webp`}
+          width={1672}
+          height={941}
+        />
+        <img
+          src={`${basePath}/stained-glass-opening-portrait.webp`}
+          alt=""
+          width={911}
+          height={1727}
+          fetchPriority="high"
+        />
+      </picture>
+    </span>
+  );
+}
+
 function CoupleArtwork({ alt, priority = false }: { alt: string; priority?: boolean }) {
   return (
     <picture className="couple-artwork">
@@ -484,18 +512,26 @@ function CoupleArtwork({ alt, priority = false }: { alt: string; priority?: bool
 export default function Home() {
   const [opening, setOpening] = useState(false);
   const [opened, setOpened] = useState(false);
+  const invitationTitle = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (opened) invitationTitle.current?.focus({ preventScroll: true });
+  }, [opened]);
 
   const openInvitation = () => {
     if (opening) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpened(true);
+      return;
+    }
     setOpening(true);
-    window.setTimeout(() => setOpened(true), 700);
   };
 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(invitationJsonLd).replaceAll("<", "\\u003c") }} />
       <noscript>
-        <style>{`.envelope-stage{display:none!important}html{overflow:auto!important}.invitation.is-waiting{max-height:none!important;pointer-events:auto!important}`}</style>
+        <style>{`.envelope-stage{display:none!important}html{overflow:auto!important}.invitation.is-waiting{max-height:none!important;visibility:visible!important}`}</style>
       </noscript>
       <main className={opening || opened ? "invitation" : "invitation is-waiting"}>
         <section className="hero" aria-labelledby="invitation-title">
@@ -505,7 +541,7 @@ export default function Home() {
             <p className="bismillah">بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ</p>
             <blockquote>وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا<br />لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</blockquote>
             <p className="poster-lead">بقلوب تغمرها الفرح نتشرف بدعوتكم لحضور عقد قران</p>
-            <h1 id="invitation-title"><span>{INVITATION.bride}</span><span className="ampersand">&amp;</span><span>{INVITATION.groom}</span></h1>
+            <h1 id="invitation-title" ref={invitationTitle} tabIndex={-1}><span>{INVITATION.bride}</span><span className="ampersand">&amp;</span><span>{INVITATION.groom}</span></h1>
             <div className="poster-date">
               <p>من ٣:٣٠<br />إلى ٥ مساءً</p>
               <div className="poster-num">
@@ -580,7 +616,16 @@ export default function Home() {
             <a href="#place">المكان</a>
             <a href="#wishes">رسائلكم</a>
           </nav>
-          <p className="footer-credit" lang="en" dir="ltr"><a className="footer-credit-link" href="mailto:nadaazzam123@outlook.com">made by NadaAzzzam</a></p>
+          <p className="footer-credit" lang="en" dir="ltr">
+            <a className="footer-credit-link" href="mailto:nadaazzam123@outlook.com">
+              <span className="footer-credit-seal" aria-hidden="true">N</span>
+              <span className="footer-credit-copy">
+                <span className="footer-credit-kicker">made by</span>
+                <span className="footer-credit-name">NadaAzzzam</span>
+                <span className="footer-credit-role">invitation design</span>
+              </span>
+            </a>
+          </p>
         </footer>
       </main>
 
@@ -588,18 +633,12 @@ export default function Home() {
         <button
           className={`envelope-stage ${opening ? "is-opening" : ""}`}
           type="button"
+          disabled={opening}
           onClick={openInvitation}
-          aria-label="افتحوا دعوتكم"
         >
-          <span className="lacy-panel-left">
-            <span className="lacy-door lacy-door-left" aria-hidden="true" />
-            <img className="pearl-clasp" src={`${basePath}/lace-clasp.png`} alt="" />
-          </span>
-          <span className="lacy-door lacy-door-right" aria-hidden="true" />
-          {/* <span className="envelope-prompt">
-            <strong>افتحوا دعوتكم</strong>
-            <small>سلسبيل <span aria-hidden="true">&amp;</span> أحمد</small>
-          </span> */}
+          <GlassDoor side="left" onOpened={() => setOpened(true)} />
+          <GlassDoor side="right" />
+          <span className="glass-prompt">اضغطوا للفتح</span>
         </button>
       ) : null}
     </>
