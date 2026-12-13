@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "rewrites": [
+    { "source": "/health", "destination": "/api/handler?__wishes_route=/health" },
+    { "source": "/api/wishes", "destination": "/api/handler?__wishes_route=/api/wishes" },
+    { "source": "/api/wishes/:path+", "destination": "/api/handler?__wishes_route=/api/wishes/:path+" }
+  ]
+}

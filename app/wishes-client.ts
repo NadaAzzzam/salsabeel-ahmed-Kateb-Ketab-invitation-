@@ -17,7 +17,7 @@ export type AttendanceReply = {
 
 const wishesEndpoint = (
   process.env.NEXT_PUBLIC_WISHES_ENDPOINT ||
-  "https://salsabeel-ahmed-wishes.bonto.run/api/wishes"
+  "https://salsabeel-ahmed-wishes.vercel.app/api/wishes"
 ).replace(/\/$/, "");
 const publishedWishesEndpoint = `${wishesEndpoint}/published`;
 const attendanceEndpoint = `${wishesEndpoint}/attendance`;

@@ -1,18 +1,17 @@
 import { createHmac, createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { createServer } from "node:http";
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { localStore } from "./local-store.js";
 
 const port = Number(process.env.PORT || 3000);
-const dataFile = process.env.WISHES_DATA_FILE || path.join(process.cwd(), "data", "wishes.store");
-const attendanceFile = path.join(path.dirname(dataFile), "attendance.store");
 const attendanceStatuses = new Set(["attending", "declined", "maybe"]);
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-const adminUser = process.env.ADMIN_USER || "test";
-const adminPassword = process.env.ADMIN_PASSWORD || "test";
+const adminUser = process.env.ADMIN_USER || (process.env.VERCEL ? "" : "test");
+const adminPassword = process.env.ADMIN_PASSWORD || (process.env.VERCEL ? "" : "test");
 const sessionSecret =
   process.env.WISHES_SESSION_SECRET ||
-  createHash("sha256").update(`salsabeel-ahmed-wishes:${adminPassword}`).digest("hex");
+  (process.env.VERCEL ? "" : createHash("sha256").update(`salsabeel-ahmed-wishes:${adminPassword}`).digest("hex"));
 const sessionMs = 7 * 24 * 60 * 60 * 1000;
 const allowedOrigins = new Set(
   (process.env.ALLOWED_ORIGINS ||
@@ -21,17 +20,6 @@ const allowedOrigins = new Set(
     .map((origin) => origin.trim())
     .filter(Boolean),
 );
-
-let writeQueue = Promise.resolve();
-
-function enqueue(operation) {
-  const task = writeQueue.then(operation, operation);
-  writeQueue = task.then(
-    () => {},
-    () => {},
-  );
-  return task;
-}
 
 function originAllowed(origin) {
   if (!origin) return false;
@@ -96,6 +84,7 @@ function signToken() {
 }
 
 function verifyToken(header) {
+  if (!sessionSecret) return false;
   const match = /^Bearer\s+(.+)$/i.exec(header || "");
   if (!match) return false;
   const [payload, signature] = match[1].trim().split(".");
@@ -114,33 +103,6 @@ function verifyToken(header) {
   } catch {
     return false;
   }
-}
-
-async function readSavedEntries(file) {
-  const parsed = JSON.parse(await readFile(file, "utf8"));
-  return Array.isArray(parsed) ? parsed : [];
-}
-
-async function readEntries(file) {
-  try {
-    return await readSavedEntries(file);
-  } catch (error) {
-    if (!(error && error.code === "ENOENT")) throw error;
-    if (!file.endsWith(".store")) return [];
-    try {
-      return await readSavedEntries(`${file.slice(0, -".store".length)}.json`);
-    } catch (legacyError) {
-      if (legacyError && legacyError.code === "ENOENT") return [];
-      throw legacyError;
-    }
-  }
-}
-
-async function writeEntries(file, entries) {
-  await mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.tmp`;
-  await writeFile(temporary, JSON.stringify(entries, null, 2));
-  await rename(temporary, file);
 }
 
 const anonymousGuestName = "\u0636\u064a\u0641 \u0645\u062d\u0628";
@@ -168,7 +130,7 @@ function publishedWish(wish) {
   };
 }
 
-const server = createServer(async (req, res) => {
+export async function handleWishes(req, res, store) {
   const origin = req.headers.origin;
   const url = new URL(req.url || "/", "http://localhost");
 
@@ -189,7 +151,11 @@ const server = createServer(async (req, res) => {
       const payload = raw ? JSON.parse(raw) : {};
       const username = String(payload.username || "");
       const password = String(payload.password || "");
-      if (!adminUser || !adminPassword || !safeEqual(username, adminUser) || !safeEqual(password, adminPassword)) {
+      if (!adminUser || !adminPassword || !sessionSecret) {
+        send(res, 503, { error: "خدمة تسجيل الدخول غير متاحة حاليًا." }, origin);
+        return;
+      }
+      if (!safeEqual(username, adminUser) || !safeEqual(password, adminPassword)) {
         send(res, 401, { error: "اسم المستخدم أو كلمة المرور غير صحيحة." }, origin);
         return;
       }
@@ -207,7 +173,7 @@ const server = createServer(async (req, res) => {
     }
 
     try {
-      const replies = await readEntries(attendanceFile);
+      const replies = await store.read("attendance");
       replies.sort((first, second) => second.updatedAt.localeCompare(first.updatedAt));
       send(res, 200, { replies }, origin);
     } catch {
@@ -230,8 +196,7 @@ const server = createServer(async (req, res) => {
     }
 
     try {
-      await enqueue(async () => {
-        const replies = await readEntries(attendanceFile);
+      await store.update("attendance", (replies) => {
         const index = replies.findIndex((reply) => reply.id === id);
         const name = typeof guestName === "string" ? guestName.trim().slice(0, 60) : "";
         const reply = { id, status, guestName: name || null, updatedAt: new Date().toISOString() };
@@ -239,7 +204,7 @@ const server = createServer(async (req, res) => {
         if (index === -1) replies.push(reply);
         else replies[index] = reply;
 
-        await writeEntries(attendanceFile, replies);
+        return { entries: replies };
       });
       send(res, 201, { saved: true }, origin);
     } catch {
@@ -258,9 +223,7 @@ const server = createServer(async (req, res) => {
     try {
       const raw = await readBody(req);
       if (!raw) {
-        await enqueue(async () => {
-          await writeEntries(attendanceFile, []);
-        });
+        await store.update("attendance", () => ({ entries: [] }));
         send(res, 200, { cleared: true }, origin);
         return;
       }
@@ -272,12 +235,10 @@ const server = createServer(async (req, res) => {
         send(res, 400, { error: "تعذر حذف ردّ الحضور." }, origin);
         return;
       }
-      const deleted = await enqueue(async () => {
-        const replies = await readEntries(attendanceFile);
+      const deleted = await store.update("attendance", (replies) => {
         const remaining = replies.filter((reply) => reply.id !== id);
-        if (remaining.length === replies.length) return false;
-        await writeEntries(attendanceFile, remaining);
-        return true;
+        if (remaining.length === replies.length) return { value: false };
+        return { entries: remaining, value: true };
       });
       if (!deleted) {
         send(res, 404, { error: "تعذر حذف ردّ الحضور." }, origin);
@@ -297,14 +258,13 @@ const server = createServer(async (req, res) => {
     }
 
     try {
-      const wishes = await enqueue(async () => {
-        const entries = await readEntries(dataFile);
+      const wishes = await store.update("wishes", (entries) => {
         const withoutId = entries.filter((wish) => !wish.id);
         if (withoutId.length > 0) {
           for (const wish of withoutId) wish.id = randomUUID();
-          await writeEntries(dataFile, entries);
+          return { entries, value: entries };
         }
-        return entries;
+        return { value: entries };
       });
       wishes.sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)));
       send(res, 200, { wishes: wishes.map(publicWish) }, origin);
@@ -328,12 +288,10 @@ const server = createServer(async (req, res) => {
         send(res, 400, { error: "تعذر حذف الرسالة." }, origin);
         return;
       }
-      const deleted = await enqueue(async () => {
-        const wishes = await readEntries(dataFile);
+      const deleted = await store.update("wishes", (wishes) => {
         const remaining = wishes.filter((wish) => wish.id !== id);
-        if (remaining.length === wishes.length) return false;
-        await writeEntries(dataFile, remaining);
-        return true;
+        if (remaining.length === wishes.length) return { value: false };
+        return { entries: remaining, value: true };
       });
       if (!deleted) {
         send(res, 404, { error: "تعذر حذف الرسالة." }, origin);
@@ -348,7 +306,7 @@ const server = createServer(async (req, res) => {
 
   if (req.method === "GET" && url.pathname === "/api/wishes/published") {
     try {
-      const wishes = await readEntries(dataFile);
+      const wishes = await store.read("wishes");
       const published = wishes
         .filter((wish) => wish.published === true)
         .sort((first, second) => String(second.createdAt).localeCompare(String(first.createdAt)))
@@ -382,11 +340,10 @@ const server = createServer(async (req, res) => {
         return;
       }
 
-      const missing = await enqueue(async () => {
-        const wishes = await readEntries(dataFile);
+      const missing = await store.update("wishes", (wishes) => {
         const selected = new Set(ids);
         const matches = wishes.filter((wish) => selected.has(String(wish.id)));
-        if (payload.published && matches.length !== ids.length) return true;
+        if (payload.published && matches.length !== ids.length) return { value: true };
 
         const publishedAt = new Date().toISOString();
         for (const wish of wishes) {
@@ -395,8 +352,7 @@ const server = createServer(async (req, res) => {
           if (payload.published) wish.publishedAt = publishedAt;
           else delete wish.publishedAt;
         }
-        await writeEntries(dataFile, wishes);
-        return false;
+        return { entries: wishes, value: false };
       });
 
       if (missing) {
@@ -431,9 +387,8 @@ const server = createServer(async (req, res) => {
       const requestId = typeof payload.requestId === "string" && uuidPattern.test(payload.requestId)
         ? payload.requestId
         : undefined;
-      await enqueue(async () => {
-        const wishes = await readEntries(dataFile);
-        if (requestId && wishes.some((wish) => wish.requestId === requestId)) return;
+      await store.update("wishes", (wishes) => {
+        if (requestId && wishes.some((wish) => wish.requestId === requestId)) return {};
         wishes.push({
           id: randomUUID(),
           guestName,
@@ -441,7 +396,7 @@ const server = createServer(async (req, res) => {
           createdAt: new Date().toISOString(),
           requestId,
         });
-        await writeEntries(dataFile, wishes);
+        return { entries: wishes };
       });
       send(res, 201, { saved: true }, origin);
     } catch {
@@ -451,8 +406,12 @@ const server = createServer(async (req, res) => {
   }
 
   send(res, 404, { error: "Not found" }, origin);
-});
+}
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`Wishes API listening on ${port}`);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const dataFile = process.env.WISHES_DATA_FILE || path.join(process.cwd(), "data", "wishes.store");
+  const store = localStore({ wishes: dataFile, attendance: path.join(path.dirname(dataFile), "attendance.store") });
+  createServer((req, res) => handleWishes(req, res, store)).listen(port, "0.0.0.0", () => {
+    console.log(`Wishes API listening on ${port}`);
+  });
+}
