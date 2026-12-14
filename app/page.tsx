@@ -45,7 +45,7 @@ function getRemainingTime(): RemainingTime {
   };
 }
 
-function Icon({ name }: { name: "calendar" | "clock" | "location" | "heart" | "arrow" | "play" | "pause" | "chevron" }) {
+function Icon({ name }: { name: "calendar" | "clock" | "location" | "heart" | "arrow" | "play" | "pause" | "chevron" | "cameraOff" }) {
   const paths: Record<typeof name, ReactNode> = {
     calendar: (
       <>
@@ -70,6 +70,14 @@ function Icon({ name }: { name: "calendar" | "clock" | "location" | "heart" | "a
     play: <path d="m9 7 8 5-8 5Z" />,
     pause: <><path d="M9 7v10M15 7v10" /></>,
     chevron: <path d="m6 9 6 6 6-6" />,
+    cameraOff: (
+      <>
+        <path d="M3 8.5V17a2.5 2.5 0 0 0 2.5 2.5h11" />
+        <path d="M9 6.5 10.2 4.5h3.6l1.2 2h3.5A2.5 2.5 0 0 1 21 9v6.5" />
+        <path d="M9.7 10.7a3.2 3.2 0 0 0 4.6 4.6" />
+        <path d="M3 3 21 21" />
+      </>
+    ),
   };
 
   return (
@@ -620,6 +628,12 @@ export default function Home() {
             <article className="detail-card featured"><span className="detail-icon"><Icon name="clock" /></span><p>الموعد</p><h3><time dateTime="2026-12-25T15:30:00+02:00">{INVITATION.time}</time></h3><span>{INVITATION.timeNote}</span></article>
             <article className="detail-card"><span className="detail-icon"><Icon name="location" /></span><p>المكان</p><address><h3>{INVITATION.venue}</h3></address></article>
           </div>
+          <aside className="privacy-notice" aria-labelledby="privacy-title">
+            <span className="privacy-icon" aria-hidden="true"><Icon name="cameraOff" /></span>
+            <h3 id="privacy-title" className="privacy-title">الرجاء احترام الخصوصية</h3>
+            <p className="privacy-rule"><span aria-hidden="true">🚫</span><span>يُمنع التصوير تماماً في قاعة النساء</span></p>
+            <p className="privacy-signoff">نلقاكن على خير <span aria-hidden="true">🩷</span></p>
+          </aside>
         </section>
 
         <section className="map-section" id="place" aria-labelledby="map-title">
